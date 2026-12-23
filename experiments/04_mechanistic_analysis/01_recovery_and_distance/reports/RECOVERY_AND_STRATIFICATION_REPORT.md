@@ -6,17 +6,17 @@ Evaluated with candidate budget Top-K = 15 across SpiderUnion, BirdUnion, and Sy
 
 | Dataset | DR Table CR | GERT Table CR | ΔCR | Table Recovery | Query Gain | Query Loss |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| SpiderUnion | 92.25% | 94.98% | +2.74% | 46.03% | 52.94% | 1.48% |
-| BirdUnion | 80.64% | 90.55% | +9.91% | 52.75% | 57.24% | 1.46% |
-| SynLink | 64.40% | 78.80% | +14.40% | 49.16% | 49.44% | 4.97% |
+| SpiderUnion | 88.21% | 95.82% | +7.60% | 55.26% | 64.52% | 0.00% |
+| BirdUnion | 74.19% | 91.11% | +16.92% | 59.89% | 66.89% | 0.46% |
+| SynLink | 65.56% | 81.80% | +16.24% | 49.53% | 51.05% | 2.05% |
 
 
 ## 2. SpiderUnion Recovery by FK Distance (Table 8)
 
 | Dist. | Missed | Recovered | Rate (%) |
 | :--- | :--- | :--- | :--- |
-| 1-hop | 33 | 29 | 87.88% |
-| 2-hop | 1 | 0 | 0.00% |
+| 1-hop | 30 | 21 | 70.00% |
+| 2-hop | 2 | 0 | 0.00% |
 | 3+ hops | 0 | 0 | 0.00% |
 | N/A | 0 | 0 | 0.00% |
 
@@ -25,8 +25,8 @@ Evaluated with candidate budget Top-K = 15 across SpiderUnion, BirdUnion, and Sy
 
 | Dist. | Missed | Recovered | Rate (%) |
 | :--- | :--- | :--- | :--- |
-| 1-hop | 216 | 178 | 82.41% |
-| 2-hop | 10 | 5 | 50.00% |
+| 1-hop | 238 | 208 | 87.39% |
+| 2-hop | 16 | 12 | 75.00% |
 | 3+ hops | 0 | 0 | 0.00% |
 | N/A | 0 | 0 | 0.00% |
 
@@ -35,7 +35,7 @@ Evaluated with candidate budget Top-K = 15 across SpiderUnion, BirdUnion, and Sy
 
 | Dist. | Missed | Recovered | Rate (%) |
 | :--- | :--- | :--- | :--- |
-| 1-hop | 324 | 232 | 71.60% |
-| 2-hop | 65 | 27 | 41.54% |
+| 1-hop | 310 | 224 | 72.26% |
+| 2-hop | 72 | 28 | 38.89% |
 | 3+ hops | 0 | 0 | 0.00% |
 | N/A | 0 | 0 | 0.00% |

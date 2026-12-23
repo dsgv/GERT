@@ -1,23 +1,5 @@
 [
   {
-    "question_id": 0,
-    "db_id": "california_schools",
-    "question": "What is the highest eligible free rate for K-12 students in the schools in Alameda County?",
-    "SQL": "SELECT `Free Meal Count (K-12)` / `Enrollment (K-12)` FROM frpm WHERE `County Name` = 'Alameda' ORDER BY (CAST(`Free Meal Count (K-12)` AS REAL) / `Enrollment (K-12)`) DESC LIMIT 1",
-    "gold_schema": [
-      "california_schools.frpm"
-    ]
-  },
-  {
-    "question_id": 1,
-    "db_id": "california_schools",
-    "question": "Please list the lowest three eligible free rates for students aged 5-17 in continuation schools.",
-    "SQL": "SELECT `Free Meal Count (Ages 5-17)` / `Enrollment (Ages 5-17)` FROM frpm WHERE `Educational Option Type` = 'Continuation School' AND `Free Meal Count (Ages 5-17)` / `Enrollment (Ages 5-17)` IS NOT NULL ORDER BY `Free Meal Count (Ages 5-17)` / `Enrollment (Ages 5-17)` ASC LIMIT 3",
-    "gold_schema": [
-      "california_schools.frpm"
-    ]
-  },
-  {
     "question_id": 2,
     "db_id": "california_schools",
     "question": "Please list the zip code of all the charter schools in Fresno County Office of Education.",
@@ -208,24 +190,6 @@
     ]
   },
   {
-    "question_id": 21,
-    "db_id": "california_schools",
-    "question": "In Los Angeles how many schools have more than 500 free meals but less than 700 free or reduced price meals for K-12?",
-    "SQL": "SELECT COUNT(CDSCode) FROM frpm WHERE `County Name` = 'Los Angeles' AND `Free Meal Count (K-12)` > 500 AND `Free Meal Count (K-12)` < 700",
-    "gold_schema": [
-      "california_schools.frpm"
-    ]
-  },
-  {
-    "question_id": 22,
-    "db_id": "california_schools",
-    "question": "Which school in Contra Costa has the highest number of test takers?",
-    "SQL": "SELECT sname FROM satscores WHERE cname = 'Contra Costa' AND sname IS NOT NULL ORDER BY NumTstTakr DESC LIMIT 1",
-    "gold_schema": [
-      "california_schools.satscores"
-    ]
-  },
-  {
     "question_id": 23,
     "db_id": "california_schools",
     "question": "List the names of schools with more than 30 difference in enrollements between K-12 and ages 5-17? Please also give the full street adress of the schools.",
@@ -302,15 +266,6 @@
     "SQL": "SELECT T2.City FROM frpm AS T1 INNER JOIN schools AS T2 ON T1.CDSCode = T2.CDSCode GROUP BY T2.City ORDER BY SUM(T1.`Enrollment (K-12)`) ASC LIMIT 5",
     "gold_schema": [
       "california_schools.schools",
-      "california_schools.frpm"
-    ]
-  },
-  {
-    "question_id": 31,
-    "db_id": "california_schools",
-    "question": "What is the eligible free rate of the 10th and 11th schools with the highest enrolment for students in grades 1 through 12?",
-    "SQL": "SELECT CAST(`Free Meal Count (K-12)` AS REAL) / `Enrollment (K-12)` FROM frpm ORDER BY `Enrollment (K-12)` DESC LIMIT 9, 2",
-    "gold_schema": [
       "california_schools.frpm"
     ]
   },
@@ -465,33 +420,6 @@
     ]
   },
   {
-    "question_id": 47,
-    "db_id": "california_schools",
-    "question": "What is the monthly average number of schools that opened in Alameda County under the jurisdiction of the Elementary School District in 1980?",
-    "SQL": "SELECT CAST(COUNT(School) AS REAL) / 12 FROM schools WHERE DOC = 52 AND County = 'Alameda' AND strftime('%Y', OpenDate) = '1980'",
-    "gold_schema": [
-      "california_schools.schools"
-    ]
-  },
-  {
-    "question_id": 48,
-    "db_id": "california_schools",
-    "question": "What is the ratio of merged Unified School District schools in Orange County to merged Elementary School District schools?",
-    "SQL": "SELECT CAST(SUM(CASE WHEN DOC = 54 THEN 1 ELSE 0 END) AS REAL) / SUM(CASE WHEN DOC = 52 THEN 1 ELSE 0 END) FROM schools WHERE StatusType = 'Merged' AND County = 'Orange'",
-    "gold_schema": [
-      "california_schools.schools"
-    ]
-  },
-  {
-    "question_id": 49,
-    "db_id": "california_schools",
-    "question": "Which different county has the most number of closed schools? Please provide the name of each school as well as the closure date.",
-    "SQL": "SELECT DISTINCT County, School, ClosedDate FROM schools WHERE County = ( SELECT County FROM schools WHERE StatusType = 'Closed' GROUP BY County ORDER BY COUNT(School) DESC LIMIT 1 ) AND StatusType = 'Closed' AND school IS NOT NULL",
-    "gold_schema": [
-      "california_schools.schools"
-    ]
-  },
-  {
     "question_id": 50,
     "db_id": "california_schools",
     "question": "What is the postal street address for the school with the 6th highest Math average? Indicate the school's name.",
@@ -532,33 +460,6 @@
     ]
   },
   {
-    "question_id": 54,
-    "db_id": "california_schools",
-    "question": "Please specify all of the schools and their related mailing zip codes that are under Avetik Atoian's administration.",
-    "SQL": "SELECT School, MailZip FROM schools WHERE AdmFName1 = 'Avetik' AND AdmLName1 = 'Atoian'",
-    "gold_schema": [
-      "california_schools.schools"
-    ]
-  },
-  {
-    "question_id": 55,
-    "db_id": "california_schools",
-    "question": "Of the schools with a mailing state address in California, what is the ratio of the schools located in the county of Colusa against the school located in the county of Humboldt?",
-    "SQL": "SELECT CAST(SUM(CASE WHEN County = 'Colusa' THEN 1 ELSE 0 END) AS REAL) / SUM(CASE WHEN County = 'Humboldt' THEN 1 ELSE 0 END) FROM schools WHERE MailState = 'CA'",
-    "gold_schema": [
-      "california_schools.schools"
-    ]
-  },
-  {
-    "question_id": 56,
-    "db_id": "california_schools",
-    "question": "Of all the schools with a mailing state address in California, how many are active in San Joaquin?",
-    "SQL": "SELECT COUNT(CDSCode) FROM schools WHERE City = 'San Joaquin' AND MailState = 'CA' AND StatusType = 'Active'",
-    "gold_schema": [
-      "california_schools.schools"
-    ]
-  },
-  {
     "question_id": 57,
     "db_id": "california_schools",
     "question": "What is the phone number and extension number for the school that had the 333rd highest average writing score?",
@@ -569,42 +470,6 @@
     ]
   },
   {
-    "question_id": 58,
-    "db_id": "california_schools",
-    "question": "What is the phone number and extension number for the school with the zip code 95203-3704? Indicate the school's name.",
-    "SQL": "SELECT Phone, Ext, School FROM schools WHERE Zip = '95203-3704'",
-    "gold_schema": [
-      "california_schools.schools"
-    ]
-  },
-  {
-    "question_id": 59,
-    "db_id": "california_schools",
-    "question": "What is the website for the schools under the administrations of Mike Larson and Dante Alvarez?",
-    "SQL": "SELECT Website FROM schools WHERE (AdmFName1 = 'Mike' AND AdmLName1 = 'Larson') OR (AdmFName1 = 'Dante' AND AdmLName1 = 'Alvarez')",
-    "gold_schema": [
-      "california_schools.schools"
-    ]
-  },
-  {
-    "question_id": 60,
-    "db_id": "california_schools",
-    "question": "What are the websites for all the partially virtual chartered schools located in San Joaquin?",
-    "SQL": "SELECT Website FROM schools WHERE County = 'San Joaquin' AND Virtual = 'P' AND Charter = 1",
-    "gold_schema": [
-      "california_schools.schools"
-    ]
-  },
-  {
-    "question_id": 61,
-    "db_id": "california_schools",
-    "question": "How many chartered schools located in the city of Hickman are owned by the Elementary School District?",
-    "SQL": "SELECT COUNT(School) FROM schools WHERE DOC = 52 AND Charter = 1 AND City = 'Hickman'",
-    "gold_schema": [
-      "california_schools.schools"
-    ]
-  },
-  {
     "question_id": 62,
     "db_id": "california_schools",
     "question": "What is the total number of non-chartered schools in the county of Los Angeles with a percent (%) of eligible free meals for grades 1 through 12 that is less than 0.18%?",
@@ -612,78 +477,6 @@
     "gold_schema": [
       "california_schools.schools",
       "california_schools.frpm"
-    ]
-  },
-  {
-    "question_id": 63,
-    "db_id": "california_schools",
-    "question": "In chartered schools with charter number 00D2, what are the names of all the administrators? Include the name of the school and the city to which it belongs",
-    "SQL": "SELECT AdmFName1, AdmLName1, School, City FROM schools WHERE Charter = 1 AND CharterNum = '00D2'",
-    "gold_schema": [
-      "california_schools.schools"
-    ]
-  },
-  {
-    "question_id": 64,
-    "db_id": "california_schools",
-    "question": "What is the total number of schools with a mailing city in Hickman belonging to the charter number 00D4?",
-    "SQL": "SELECT COUNT(*) FROM schools WHERE CharterNum = '00D4' AND MailCity = 'Hickman'",
-    "gold_schema": [
-      "california_schools.schools"
-    ]
-  },
-  {
-    "question_id": 65,
-    "db_id": "california_schools",
-    "question": "What is the ratio in percentage of Santa Clara County schools that are locally funded compared to all other types of charter school funding?",
-    "SQL": "SELECT CAST(SUM(CASE WHEN FundingType = 'Locally funded' THEN 1 ELSE 0 END) AS REAL) * 100 / SUM(CASE WHEN FundingType != 'Locally funded' THEN 1 ELSE 0 END) FROM schools WHERE County = 'Santa Clara' AND Charter = 1",
-    "gold_schema": [
-      "california_schools.schools"
-    ]
-  },
-  {
-    "question_id": 66,
-    "db_id": "california_schools",
-    "question": "Between 1/1/2000 to 12/31/2005, how many directly funded schools opened in the county of Stanislaus?",
-    "SQL": "SELECT COUNT(School) FROM schools WHERE strftime('%Y', OpenDate) BETWEEN '2000' AND '2005' AND County = 'Stanislaus' AND FundingType = 'Directly funded'",
-    "gold_schema": [
-      "california_schools.schools"
-    ]
-  },
-  {
-    "question_id": 67,
-    "db_id": "california_schools",
-    "question": "What is the total amount of Community College District closure in 1989 in the city of San Francisco?",
-    "SQL": "SELECT COUNT(School) FROM schools WHERE strftime('%Y', ClosedDate) = '1989' AND City = 'San Francisco' AND DOCType = 'Community College District'",
-    "gold_schema": [
-      "california_schools.schools"
-    ]
-  },
-  {
-    "question_id": 68,
-    "db_id": "california_schools",
-    "question": "Which county reported the most number of school closure in the 1980s with school wonership code belonging to Youth Authority Facilities (CEA)?",
-    "SQL": "SELECT County FROM schools WHERE strftime('%Y', ClosedDate) BETWEEN '1980' AND '1989' AND StatusType = 'Closed' AND SOC = 11 GROUP BY County ORDER BY COUNT(School) DESC LIMIT 1",
-    "gold_schema": [
-      "california_schools.schools"
-    ]
-  },
-  {
-    "question_id": 69,
-    "db_id": "california_schools",
-    "question": "Please provide the National Center for Educational Statistics school district identification number for all schools with a School Ownership Code that are part of the State Special Schools.",
-    "SQL": "SELECT NCESDist FROM schools WHERE SOC = 31",
-    "gold_schema": [
-      "california_schools.schools"
-    ]
-  },
-  {
-    "question_id": 70,
-    "db_id": "california_schools",
-    "question": "How many active and closed District Community Day Schools are there in the county of Alpine?",
-    "SQL": "SELECT COUNT(School) FROM schools WHERE (StatusType = 'Closed' OR StatusType = 'Active') AND County = 'Alpine'",
-    "gold_schema": [
-      "california_schools.schools"
     ]
   },
   {
@@ -757,24 +550,6 @@
     ]
   },
   {
-    "question_id": 78,
-    "db_id": "california_schools",
-    "question": "What is the most common type of grade span served in the city of Adelanto?",
-    "SQL": "SELECT GSserved FROM schools WHERE City = 'Adelanto' GROUP BY GSserved ORDER BY COUNT(GSserved) DESC LIMIT 1",
-    "gold_schema": [
-      "california_schools.schools"
-    ]
-  },
-  {
-    "question_id": 79,
-    "db_id": "california_schools",
-    "question": "Between San Diego and Santa Barbara, which county offers the most number of schools that does not offer physical building? Indicate the amount.",
-    "SQL": "SELECT County, COUNT(Virtual) FROM schools WHERE (County = 'San Diego' OR County = 'Santa Barbara') AND Virtual = 'F' GROUP BY County ORDER BY COUNT(Virtual) DESC LIMIT 1",
-    "gold_schema": [
-      "california_schools.schools"
-    ]
-  },
-  {
     "question_id": 80,
     "db_id": "california_schools",
     "question": "What is the school type of the school with the highest latitude? Indicate the name of the school as well as the latitude coordinates.",
@@ -795,15 +570,6 @@
     ]
   },
   {
-    "question_id": 82,
-    "db_id": "california_schools",
-    "question": "What is the grade span offered in the school with the highest longitude?",
-    "SQL": "SELECT GSoffered FROM schools ORDER BY ABS(longitude) DESC LIMIT 1",
-    "gold_schema": [
-      "california_schools.schools"
-    ]
-  },
-  {
     "question_id": 83,
     "db_id": "california_schools",
     "question": "Of the schools that offers a magnet program serving a grade span of Kindergarten to 8th grade, how many offers Multiple Provision Types? List the number of cities that offers a Kindergarten to 8th grade span and indicate how many schools are there serving such grade span for each city.",
@@ -814,15 +580,6 @@
     ]
   },
   {
-    "question_id": 84,
-    "db_id": "california_schools",
-    "question": "What are the two most common first names among the school administrators? Indicate the district to which they administer.",
-    "SQL": "SELECT DISTINCT T1.AdmFName1, T1.District FROM schools AS T1 INNER JOIN ( SELECT admfname1 FROM schools GROUP BY admfname1 ORDER BY COUNT(admfname1) DESC LIMIT 2 ) AS T2 ON T1.AdmFName1 = T2.admfname1",
-    "gold_schema": [
-      "california_schools.schools"
-    ]
-  },
-  {
     "question_id": 85,
     "db_id": "california_schools",
     "question": "What is the Percent (%) Eligible Free (K-12) in the school administered by an administrator whose first name is Alusine. List the district code of the school.",
@@ -830,15 +587,6 @@
     "gold_schema": [
       "california_schools.schools",
       "california_schools.frpm"
-    ]
-  },
-  {
-    "question_id": 86,
-    "db_id": "california_schools",
-    "question": "What is the administrator's last name that oversees the school with Charter number 40? Indicate the district, the county where the school is situated, and the name of the school.",
-    "SQL": "SELECT AdmLName1, District, County, School FROM schools WHERE CharterNum = '0040'",
-    "gold_schema": [
-      "california_schools.schools"
     ]
   },
   {
@@ -879,15 +627,6 @@
     "gold_schema": [
       "financial.loan",
       "financial.account",
-      "financial.district"
-    ]
-  },
-  {
-    "question_id": 91,
-    "db_id": "financial",
-    "question": "The average unemployment ratio of 1995 and 1996, which one has higher percentage?",
-    "SQL": "SELECT DISTINCT IIF(AVG(A13) > AVG(A12), '1996', '1995') FROM district",
-    "gold_schema": [
       "financial.district"
     ]
   },
@@ -981,15 +720,6 @@
     "gold_schema": [
       "financial.district",
       "financial.client"
-    ]
-  },
-  {
-    "question_id": 101,
-    "db_id": "financial",
-    "question": "List out the accounts who have the earliest trading date in 1995 ?",
-    "SQL": "SELECT account_id FROM trans WHERE STRFTIME('%Y', date) = '1995' ORDER BY date ASC LIMIT 1",
-    "gold_schema": [
-      "financial.trans"
     ]
   },
   {
@@ -1146,24 +876,6 @@
     ]
   },
   {
-    "question_id": 117,
-    "db_id": "financial",
-    "question": "What is the percentage of loan amount that has been fully paid with no issue.",
-    "SQL": "SELECT (CAST(SUM(CASE WHEN status = 'A' THEN amount ELSE 0 END) AS REAL) * 100) / SUM(amount) FROM loan",
-    "gold_schema": [
-      "financial.loan"
-    ]
-  },
-  {
-    "question_id": 118,
-    "db_id": "financial",
-    "question": "For loan amount less than USD100,000, what is the percentage of accounts that is still running with no issue.",
-    "SQL": "SELECT CAST(SUM(status = 'C') AS REAL) * 100 / COUNT(amount) FROM loan WHERE amount < 100000",
-    "gold_schema": [
-      "financial.loan"
-    ]
-  },
-  {
     "question_id": 119,
     "db_id": "financial",
     "question": "For accounts in 1993 with statement issued after transaction, list the account ID, district name and district region.",
@@ -1248,15 +960,6 @@
     ]
   },
   {
-    "question_id": 127,
-    "db_id": "financial",
-    "question": "List the account IDs with monthly issuance of statements.",
-    "SQL": "SELECT account_id FROM account WHERE Frequency = 'POPLATEK MESICNE'",
-    "gold_schema": [
-      "financial.account"
-    ]
-  },
-  {
     "question_id": 128,
     "db_id": "financial",
     "question": "List the top ten districts, by descending order, from the highest to the lowest, the number of female account holders.",
@@ -1308,15 +1011,6 @@
       "financial.loan",
       "financial.account",
       "financial.client"
-    ]
-  },
-  {
-    "question_id": 133,
-    "db_id": "financial",
-    "question": "In 1996, which districts have the highest unemployment rate? List their branch location and district name.",
-    "SQL": "SELECT district_id, A2 FROM district ORDER BY A13 DESC LIMIT 1",
-    "gold_schema": [
-      "financial.district"
     ]
   },
   {
@@ -1540,15 +1234,6 @@
     ]
   },
   {
-    "question_id": 155,
-    "db_id": "financial",
-    "question": "How many percent of 'Gold' cards were issued prior to 1998?",
-    "SQL": "SELECT CAST(SUM(type = 'gold') AS REAL) * 100 / COUNT(card_id) FROM card WHERE STRFTIME('%Y', issued) < '1998'",
-    "gold_schema": [
-      "financial.card"
-    ]
-  },
-  {
     "question_id": 156,
     "db_id": "financial",
     "question": "Who is the owner of the account with the largest loan amount?",
@@ -1556,15 +1241,6 @@
     "gold_schema": [
       "financial.loan",
       "financial.disp"
-    ]
-  },
-  {
-    "question_id": 157,
-    "db_id": "financial",
-    "question": "What is the number of committed crimes in 1995 in the district of the account with the id 532?",
-    "SQL": "SELECT T1.A15 FROM district AS T1 INNER JOIN `account` AS T2 ON T1.district_id = T2.district_id WHERE T2.account_id = 532",
-    "gold_schema": [
-      "financial.district"
     ]
   },
   {
@@ -1692,42 +1368,6 @@
       "financial.client",
       "financial.account",
       "financial.disp"
-    ]
-  },
-  {
-    "question_id": 170,
-    "db_id": "financial",
-    "question": "How many credit card withdrawals were recorded after 1995?",
-    "SQL": "SELECT COUNT(account_id) FROM trans WHERE STRFTIME('%Y', date) > '1995' AND operation = 'VYBER KARTOU'",
-    "gold_schema": [
-      "financial.trans"
-    ]
-  },
-  {
-    "question_id": 171,
-    "db_id": "financial",
-    "question": "What was the difference in the number of crimes committed in East and North Bohemia in 1996?",
-    "SQL": "SELECT SUM(IIF(A3 = 'East Bohemia', A16, 0)) - SUM(IIF(A3 = 'North Bohemia', A16, 0)) FROM district",
-    "gold_schema": [
-      "financial.district"
-    ]
-  },
-  {
-    "question_id": 172,
-    "db_id": "financial",
-    "question": "How many owner and disponent dispositions are there from account number 1 to account number 10?",
-    "SQL": "SELECT SUM(type = 'Owner') , SUM(type = 'Disponent') FROM disp WHERE account_id BETWEEN 1 AND 10",
-    "gold_schema": [
-      "financial.disp"
-    ]
-  },
-  {
-    "question_id": 173,
-    "db_id": "financial",
-    "question": "How often does account number 3 request an account statement to be released? What was the aim of debiting 3539 in total?",
-    "SQL": "SELECT T1.frequency, T2.k_symbol FROM account AS T1 INNER JOIN `order` AS T2 ON T1.account_id = T2.account_id WHERE T1.account_id = 3 AND T2.amount = 3539",
-    "gold_schema": [
-      "financial.account"
     ]
   },
   {
@@ -1953,15 +1593,6 @@
     ]
   },
   {
-    "question_id": 195,
-    "db_id": "toxicology",
-    "question": "What is the most common bond type?",
-    "SQL": "SELECT T.bond_type FROM ( SELECT bond_type, COUNT(bond_id) FROM bond GROUP BY bond_type ORDER BY COUNT(bond_id) DESC LIMIT 1 ) AS T",
-    "gold_schema": [
-      "toxicology.bond"
-    ]
-  },
-  {
     "question_id": 196,
     "db_id": "toxicology",
     "question": "In the non-carcinogenic molecules, how many contain chlorine atoms?",
@@ -2020,42 +1651,6 @@
     "gold_schema": [
       "toxicology.atom",
       "toxicology.bond"
-    ]
-  },
-  {
-    "question_id": 202,
-    "db_id": "toxicology",
-    "question": "How many triple type bonds are there?",
-    "SQL": "SELECT COUNT(T.bond_id) FROM bond AS T WHERE T.bond_type = '#'",
-    "gold_schema": [
-      "toxicology.bond"
-    ]
-  },
-  {
-    "question_id": 203,
-    "db_id": "toxicology",
-    "question": "In how many atoms is there no bromine?",
-    "SQL": "SELECT COUNT(DISTINCT T.atom_id) FROM atom AS T WHERE T.element <> 'br'",
-    "gold_schema": [
-      "toxicology.atom"
-    ]
-  },
-  {
-    "question_id": 204,
-    "db_id": "toxicology",
-    "question": "Of the first 100 molecules in number order, how many are carcinogenic?",
-    "SQL": "SELECT COUNT(T.molecule_id) FROM molecule AS T WHERE molecule_id BETWEEN 'TR000' AND 'TR099' AND T.label = '+'",
-    "gold_schema": [
-      "toxicology.molecule"
-    ]
-  },
-  {
-    "question_id": 205,
-    "db_id": "toxicology",
-    "question": "Identify by their ID the molecules in which there is silicon.",
-    "SQL": "SELECT T.atom_id FROM atom AS T WHERE T.element = 'si'",
-    "gold_schema": [
-      "toxicology.atom"
     ]
   },
   {
@@ -2204,96 +1799,6 @@
     ]
   },
   {
-    "question_id": 220,
-    "db_id": "toxicology",
-    "question": "Please list top three elements of the toxicology of the molecule TR000 in alphabetical order.",
-    "SQL": "SELECT DISTINCT T.element FROM atom AS T WHERE T.molecule_id = 'TR000' ORDER BY T.element LIMIT 3",
-    "gold_schema": [
-      "toxicology.atom"
-    ]
-  },
-  {
-    "question_id": 221,
-    "db_id": "toxicology",
-    "question": "What are the atoms that are bonded in the molecule TR001 with the bond ID of TR001_2_6?",
-    "SQL": "SELECT SUBSTR(T.bond_id, 1, 7) AS atom_id1 , T.molecule_id || SUBSTR(T.bond_id, 8, 2) AS atom_id2 FROM bond AS T WHERE T.molecule_id = 'TR001' AND T.bond_id = 'TR001_2_6'",
-    "gold_schema": [
-      "toxicology.bond"
-    ]
-  },
-  {
-    "question_id": 222,
-    "db_id": "toxicology",
-    "question": "What is the difference between the number of molecules that are carcinogenic and those that are not?",
-    "SQL": "SELECT COUNT(CASE WHEN T.label = '+' THEN T.molecule_id ELSE NULL END) - COUNT(CASE WHEN T.label = '-' THEN T.molecule_id ELSE NULL END) AS diff_car_notcar FROM molecule t",
-    "gold_schema": [
-      "toxicology.molecule"
-    ]
-  },
-  {
-    "question_id": 223,
-    "db_id": "toxicology",
-    "question": "What are the atom IDs of the bond TR_000_2_5?",
-    "SQL": "SELECT T.atom_id FROM connected AS T WHERE T.bond_id = 'TR000_2_5'",
-    "gold_schema": [
-      "toxicology.connected"
-    ]
-  },
-  {
-    "question_id": 224,
-    "db_id": "toxicology",
-    "question": "What are the bond IDs that have the same atom ID 2 of TR000_2?",
-    "SQL": "SELECT T.bond_id FROM connected AS T WHERE T.atom_id2 = 'TR000_2'",
-    "gold_schema": [
-      "toxicology.connected"
-    ]
-  },
-  {
-    "question_id": 225,
-    "db_id": "toxicology",
-    "question": "Please list top five molecules that have double bonds in alphabetical order.",
-    "SQL": "SELECT DISTINCT T.molecule_id FROM bond AS T WHERE T.bond_type = '=' ORDER BY T.molecule_id LIMIT 5",
-    "gold_schema": [
-      "toxicology.bond"
-    ]
-  },
-  {
-    "question_id": 226,
-    "db_id": "toxicology",
-    "question": "What is the percentage of double bonds in the molecule TR008?",
-    "SQL": "SELECT CAST(COUNT(CASE WHEN T.bond_type = '=' THEN T.bond_id ELSE NULL END) AS REAL) * 100 / COUNT(T.bond_id) FROM bond AS T WHERE T.molecule_id = 'TR008'",
-    "gold_schema": [
-      "toxicology.bond"
-    ]
-  },
-  {
-    "question_id": 227,
-    "db_id": "toxicology",
-    "question": "What is the percentage of molecules that are carcinogenic?",
-    "SQL": "SELECT CAST(COUNT(CASE WHEN T.label = '+' THEN T.molecule_id ELSE NULL END) AS REAL) * 100 / COUNT(T.molecule_id) FROM molecule t",
-    "gold_schema": [
-      "toxicology.molecule"
-    ]
-  },
-  {
-    "question_id": 228,
-    "db_id": "toxicology",
-    "question": "How much of the hydrogen in molecule TR206 is accounted for? Please provide your answer in percentage.",
-    "SQL": "SELECT CAST(COUNT(CASE WHEN T.element = 'h' THEN T.atom_id ELSE NULL END) AS REAL) * 100 / COUNT(T.atom_id) FROM atom AS T WHERE T.molecule_id = 'TR206'",
-    "gold_schema": [
-      "toxicology.atom"
-    ]
-  },
-  {
-    "question_id": 229,
-    "db_id": "toxicology",
-    "question": "What is the type of bond that molecule TR000 has when involved in any bonds?",
-    "SQL": "SELECT DISTINCT T.bond_type FROM bond AS T WHERE T.molecule_id = 'TR000'",
-    "gold_schema": [
-      "toxicology.bond"
-    ]
-  },
-  {
     "question_id": 230,
     "db_id": "toxicology",
     "question": "What are the elements of the toxicology and label of molecule TR060?",
@@ -2301,15 +1806,6 @@
     "gold_schema": [
       "toxicology.atom",
       "toxicology.molecule"
-    ]
-  },
-  {
-    "question_id": 231,
-    "db_id": "toxicology",
-    "question": "Which bond type accounted for the majority of the bonds found in molecule TR018 and state whether or not this molecule is carcinogenic?",
-    "SQL": "SELECT T.bond_type FROM ( SELECT T1.bond_type, COUNT(T1.molecule_id) FROM bond AS T1  WHERE T1.molecule_id = 'TR018' GROUP BY T1.bond_type ORDER BY COUNT(T1.molecule_id) DESC LIMIT 1 ) AS T",
-    "gold_schema": [
-      "toxicology.bond"
     ]
   },
   {
@@ -2369,42 +1865,6 @@
     "SQL": "SELECT T2.molecule_id , IIF(T2.label = '+', 'YES', 'NO') AS flag_carcinogenic FROM atom AS T1 INNER JOIN molecule AS T2 ON T1.molecule_id = T2.molecule_id WHERE T1.atom_id = 'TR001_10'",
     "gold_schema": [
       "toxicology.atom",
-      "toxicology.molecule"
-    ]
-  },
-  {
-    "question_id": 238,
-    "db_id": "toxicology",
-    "question": "How many molecules have a triple bond type?",
-    "SQL": "SELECT COUNT(DISTINCT T.molecule_id) FROM bond AS T WHERE T.bond_type = '#'",
-    "gold_schema": [
-      "toxicology.bond"
-    ]
-  },
-  {
-    "question_id": 239,
-    "db_id": "toxicology",
-    "question": "How many connections does the atom 19 have?",
-    "SQL": "SELECT COUNT(T.bond_id) FROM connected AS T WHERE SUBSTR(T.atom_id, -2) = '19'",
-    "gold_schema": [
-      "toxicology.connected"
-    ]
-  },
-  {
-    "question_id": 240,
-    "db_id": "toxicology",
-    "question": "List all the elements of the toxicology of the molecule \"TR004\".",
-    "SQL": "SELECT DISTINCT T.element FROM atom AS T WHERE T.molecule_id = 'TR004'",
-    "gold_schema": [
-      "toxicology.atom"
-    ]
-  },
-  {
-    "question_id": 241,
-    "db_id": "toxicology",
-    "question": "How many of the molecules are not carcinogenic?",
-    "SQL": "SELECT COUNT(T.molecule_id) FROM molecule AS T WHERE T.label = '-'",
-    "gold_schema": [
       "toxicology.molecule"
     ]
   },
@@ -2551,15 +2011,6 @@
     ]
   },
   {
-    "question_id": 256,
-    "db_id": "toxicology",
-    "question": "Calculate the total atoms consisting of the element carbon and hydrogen.",
-    "SQL": "SELECT COUNT(T.atom_id) FROM atom AS T WHERE T.element = 'c' OR T.element = 'h'",
-    "gold_schema": [
-      "toxicology.atom"
-    ]
-  },
-  {
     "question_id": 257,
     "db_id": "toxicology",
     "question": "List down atom id2 for atoms with element sulfur.",
@@ -2634,33 +2085,6 @@
     ]
   },
   {
-    "question_id": 264,
-    "db_id": "toxicology",
-    "question": "What are the labels for TR000, TR001 and TR002?",
-    "SQL": "SELECT molecule_id, T.label FROM molecule AS T WHERE T.molecule_id IN ('TR000', 'TR001', 'TR002')",
-    "gold_schema": [
-      "toxicology.molecule"
-    ]
-  },
-  {
-    "question_id": 265,
-    "db_id": "toxicology",
-    "question": "List down the molecule id for non carcinogenic molecules.",
-    "SQL": "SELECT T.molecule_id FROM molecule AS T WHERE T.label = '-'",
-    "gold_schema": [
-      "toxicology.molecule"
-    ]
-  },
-  {
-    "question_id": 266,
-    "db_id": "toxicology",
-    "question": "Calculate the total carcinogenic molecules for molecule id from TR000 to TR030.",
-    "SQL": "SELECT COUNT(T.molecule_id) FROM molecule AS T WHERE T.molecule_id BETWEEN 'TR000' AND 'TR030' AND T.label = '+'",
-    "gold_schema": [
-      "toxicology.molecule"
-    ]
-  },
-  {
     "question_id": 267,
     "db_id": "toxicology",
     "question": "List down the bond type for molecules from molecule id TR000 to TR050.",
@@ -2730,24 +2154,6 @@
     "gold_schema": [
       "toxicology.atom",
       "toxicology.molecule"
-    ]
-  },
-  {
-    "question_id": 274,
-    "db_id": "toxicology",
-    "question": "List the toxicology elements associated with molecule TR001.",
-    "SQL": "SELECT DISTINCT T.element FROM atom AS T WHERE T.molecule_id = 'TR001'",
-    "gold_schema": [
-      "toxicology.atom"
-    ]
-  },
-  {
-    "question_id": 275,
-    "db_id": "toxicology",
-    "question": "Give me the molecule ID of the double bond type.",
-    "SQL": "SELECT DISTINCT T.molecule_id FROM bond AS T WHERE T.bond_type = '='",
-    "gold_schema": [
-      "toxicology.bond"
     ]
   },
   {
@@ -2852,24 +2258,6 @@
     ]
   },
   {
-    "question_id": 286,
-    "db_id": "toxicology",
-    "question": "Among all chemical compounds identified in the database, what percent of compounds form a triple-bond.",
-    "SQL": "SELECT CAST(COUNT(CASE WHEN T.bond_type = '#' THEN T.bond_id ELSE NULL END) AS REAL) * 100 / COUNT(T.bond_id) FROM bond AS T",
-    "gold_schema": [
-      "toxicology.bond"
-    ]
-  },
-  {
-    "question_id": 287,
-    "db_id": "toxicology",
-    "question": "Among all chemical compounds that contain molecule TR047, identify the percent that form a double-bond.",
-    "SQL": "SELECT CAST(COUNT(CASE WHEN T.bond_type = '=' THEN T.bond_id ELSE NULL END) AS REAL) * 100 / COUNT(T.bond_id) FROM bond AS T WHERE T.molecule_id = 'TR047'",
-    "gold_schema": [
-      "toxicology.bond"
-    ]
-  },
-  {
     "question_id": 288,
     "db_id": "toxicology",
     "question": "Identify whether the molecule that contains atom TR001_1 is carcinogenic.",
@@ -2877,42 +2265,6 @@
     "gold_schema": [
       "toxicology.atom",
       "toxicology.molecule"
-    ]
-  },
-  {
-    "question_id": 289,
-    "db_id": "toxicology",
-    "question": "Is molecule TR151 carcinogenic?",
-    "SQL": "SELECT T.label FROM molecule AS T WHERE T.molecule_id = 'TR151'",
-    "gold_schema": [
-      "toxicology.molecule"
-    ]
-  },
-  {
-    "question_id": 290,
-    "db_id": "toxicology",
-    "question": "Which toxic element can be found in the molecule TR151?",
-    "SQL": "SELECT DISTINCT T.element FROM atom AS T WHERE T.molecule_id = 'TR151'",
-    "gold_schema": [
-      "toxicology.atom"
-    ]
-  },
-  {
-    "question_id": 291,
-    "db_id": "toxicology",
-    "question": "How many chemical compounds in the database are identified as carcinogenic.",
-    "SQL": "SELECT COUNT(T.molecule_id) FROM molecule AS T WHERE T.label = '+'",
-    "gold_schema": [
-      "toxicology.molecule"
-    ]
-  },
-  {
-    "question_id": 292,
-    "db_id": "toxicology",
-    "question": "Identify the atoms belong to the molecule with ID between TR010 to TR050 that contain the element carbon.",
-    "SQL": "SELECT T.atom_id FROM atom AS T WHERE T.molecule_id BETWEEN 'TR010' AND 'TR050' AND T.element = 'c'",
-    "gold_schema": [
-      "toxicology.atom"
     ]
   },
   {
@@ -2973,33 +2325,6 @@
     "gold_schema": [
       "toxicology.atom",
       "toxicology.molecule"
-    ]
-  },
-  {
-    "question_id": 299,
-    "db_id": "toxicology",
-    "question": "Is molecule TR124 carcinogenic?",
-    "SQL": "SELECT T.label FROM molecule AS T WHERE T.molecule_id = 'TR124'",
-    "gold_schema": [
-      "toxicology.molecule"
-    ]
-  },
-  {
-    "question_id": 300,
-    "db_id": "toxicology",
-    "question": "What atoms comprise TR186?",
-    "SQL": "SELECT T.atom_id FROM atom AS T WHERE T.molecule_id = 'TR186'",
-    "gold_schema": [
-      "toxicology.atom"
-    ]
-  },
-  {
-    "question_id": 301,
-    "db_id": "toxicology",
-    "question": "What is the bond type of TR007_4_19?",
-    "SQL": "SELECT T.bond_type FROM bond AS T WHERE T.bond_id = 'TR007_4_19'",
-    "gold_schema": [
-      "toxicology.bond"
     ]
   },
   {
@@ -3114,24 +2439,6 @@
     ]
   },
   {
-    "question_id": 313,
-    "db_id": "toxicology",
-    "question": "How many atoms belong to molecule id TR005?",
-    "SQL": "SELECT COUNT(T.atom_id) FROM atom AS T WHERE T.molecule_id = 'TR005'",
-    "gold_schema": [
-      "toxicology.atom"
-    ]
-  },
-  {
-    "question_id": 314,
-    "db_id": "toxicology",
-    "question": "How many single bonds are there in the list?",
-    "SQL": "SELECT COUNT(T.bond_id) FROM bond AS T WHERE T.bond_type = '-'",
-    "gold_schema": [
-      "toxicology.bond"
-    ]
-  },
-  {
     "question_id": 315,
     "db_id": "toxicology",
     "question": "Among the molecules which contain \"cl\" element, which of them are carcinogenic?",
@@ -3202,33 +2509,6 @@
     ]
   },
   {
-    "question_id": 322,
-    "db_id": "toxicology",
-    "question": "What is the element of toxicology for the atom with the ID of TR000_1?",
-    "SQL": "SELECT T.element FROM atom AS T WHERE T.atom_id = 'TR000_1'",
-    "gold_schema": [
-      "toxicology.atom"
-    ]
-  },
-  {
-    "question_id": 323,
-    "db_id": "toxicology",
-    "question": "Is molecule TR000 is carcinogenic or not?",
-    "SQL": "SELECT label FROM molecule AS T WHERE T.molecule_id = 'TR000'",
-    "gold_schema": [
-      "toxicology.molecule"
-    ]
-  },
-  {
-    "question_id": 324,
-    "db_id": "toxicology",
-    "question": "Find the percentage of atoms with single bond.",
-    "SQL": "SELECT CAST(COUNT(CASE WHEN T.bond_type = '-' THEN T.bond_id ELSE NULL END) AS REAL) * 100 / COUNT(T.bond_id) FROM bond t",
-    "gold_schema": [
-      "toxicology.bond"
-    ]
-  },
-  {
     "question_id": 325,
     "db_id": "toxicology",
     "question": "How many carcinogenic molecules that consisted of Nitrogen?",
@@ -3290,33 +2570,6 @@
     ]
   },
   {
-    "question_id": 331,
-    "db_id": "toxicology",
-    "question": "How many of the molecules are carcinogenic?",
-    "SQL": "SELECT COUNT(T.molecule_id) FROM molecule AS T WHERE T.label = '+'",
-    "gold_schema": [
-      "toxicology.molecule"
-    ]
-  },
-  {
-    "question_id": 332,
-    "db_id": "toxicology",
-    "question": "Among the molecules between TR004 to TR010, how many of them has single bonds?",
-    "SQL": "SELECT COUNT(DISTINCT T.molecule_id) FROM bond AS T WHERE T.molecule_id BETWEEN 'TR004' AND 'TR010' AND T.bond_type = '-'",
-    "gold_schema": [
-      "toxicology.bond"
-    ]
-  },
-  {
-    "question_id": 333,
-    "db_id": "toxicology",
-    "question": "In the molecule TR008, how many carbons are present?",
-    "SQL": "SELECT COUNT(T.atom_id) FROM atom AS T WHERE T.molecule_id = 'TR008' AND T.element = 'c'",
-    "gold_schema": [
-      "toxicology.atom"
-    ]
-  },
-  {
     "question_id": 334,
     "db_id": "toxicology",
     "question": "What is the element with the atom ID of TR004_7 in molecule that is not carcinogenic?",
@@ -3375,42 +2628,6 @@
     "gold_schema": [
       "toxicology.atom",
       "toxicology.molecule"
-    ]
-  },
-  {
-    "question_id": 340,
-    "db_id": "card_games",
-    "question": "Which are the cards that have incredibly powerful foils.",
-    "SQL": "SELECT id FROM cards WHERE cardKingdomFoilId IS NOT NULL AND cardKingdomId IS NOT NULL",
-    "gold_schema": [
-      "card_games.cards"
-    ]
-  },
-  {
-    "question_id": 341,
-    "db_id": "card_games",
-    "question": "What are the borderless cards available without powerful foils?",
-    "SQL": "SELECT id FROM cards WHERE borderColor = 'borderless' AND (cardKingdomId IS NULL OR cardKingdomId IS NULL)",
-    "gold_schema": [
-      "card_games.cards"
-    ]
-  },
-  {
-    "question_id": 342,
-    "db_id": "card_games",
-    "question": "List the card names with value that cost more converted mana for the face.",
-    "SQL": "SELECT name FROM cards ORDER BY faceConvertedManaCost LIMIT 1",
-    "gold_schema": [
-      "card_games.cards"
-    ]
-  },
-  {
-    "question_id": 343,
-    "db_id": "card_games",
-    "question": "Name all cards with 2015 frame style ranking below 100 on EDHRec.",
-    "SQL": "SELECT id FROM cards WHERE edhrecRank < 100 AND frameVersion = 2015",
-    "gold_schema": [
-      "card_games.cards"
     ]
   },
   {
@@ -3514,60 +2731,6 @@
     ]
   },
   {
-    "question_id": 354,
-    "db_id": "card_games",
-    "question": "How many types of cards does the artist Aaron Boyd illustrated about card art?",
-    "SQL": "SELECT COUNT(type) FROM cards WHERE artist = 'Aaron Boyd'",
-    "gold_schema": [
-      "card_games.cards"
-    ]
-  },
-  {
-    "question_id": 355,
-    "db_id": "card_games",
-    "question": "What is the keyword found on card 'Angel of Mercy'?",
-    "SQL": "SELECT DISTINCT keywords FROM cards WHERE name = 'Angel of Mercy'",
-    "gold_schema": [
-      "card_games.cards"
-    ]
-  },
-  {
-    "question_id": 356,
-    "db_id": "card_games",
-    "question": "How many cards have infinite power?",
-    "SQL": "SELECT COUNT(*) FROM cards WHERE power = '*'",
-    "gold_schema": [
-      "card_games.cards"
-    ]
-  },
-  {
-    "question_id": 357,
-    "db_id": "card_games",
-    "question": "What type of promotion is of card 'Duress'?",
-    "SQL": "SELECT promoTypes FROM cards WHERE name = 'Duress' AND promoTypes IS NOT NULL",
-    "gold_schema": [
-      "card_games.cards"
-    ]
-  },
-  {
-    "question_id": 358,
-    "db_id": "card_games",
-    "question": "What is the border color of card \"Ancestor's Chosen\"?",
-    "SQL": "SELECT DISTINCT borderColor FROM cards WHERE name = 'Ancestor''s Chosen'",
-    "gold_schema": [
-      "card_games.cards"
-    ]
-  },
-  {
-    "question_id": 359,
-    "db_id": "card_games",
-    "question": "What is the type of the card \"Ancestor's Chosen\" as originally printed?",
-    "SQL": "SELECT originalType FROM cards WHERE name = 'Ancestor''s Chosen' AND originalType IS NOT NULL",
-    "gold_schema": [
-      "card_games.cards"
-    ]
-  },
-  {
     "question_id": 360,
     "db_id": "card_games",
     "question": "cards are not directly linked to language but through table 'set'. you need to add set in covered table & rephrase your question\nWhat are the languages available for the set that card 'Angel of Mercy' is in?",
@@ -3648,15 +2811,6 @@
     ]
   },
   {
-    "question_id": 368,
-    "db_id": "card_games",
-    "question": "What is the percentage of borderless cards?",
-    "SQL": "SELECT CAST(SUM(CASE WHEN borderColor = 'borderless' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(id) FROM cards",
-    "gold_schema": [
-      "card_games.cards"
-    ]
-  },
-  {
     "question_id": 369,
     "db_id": "card_games",
     "question": "How many cards that illusrtated in German have been reprinted?",
@@ -3684,87 +2838,6 @@
     "gold_schema": [
       "card_games.cards",
       "card_games.foreign_data"
-    ]
-  },
-  {
-    "question_id": 372,
-    "db_id": "card_games",
-    "question": "How many cards are there with toughness of 99?",
-    "SQL": "SELECT COUNT(id) FROM cards WHERE toughness = 99",
-    "gold_schema": [
-      "card_games.cards"
-    ]
-  },
-  {
-    "question_id": 373,
-    "db_id": "card_games",
-    "question": "Name the cards that were illustrated by Aaron Boyd.",
-    "SQL": "SELECT DISTINCT name FROM cards WHERE artist = 'Aaron Boyd'",
-    "gold_schema": [
-      "card_games.cards"
-    ]
-  },
-  {
-    "question_id": 374,
-    "db_id": "card_games",
-    "question": "How many black border cards are only available on mtgo?",
-    "SQL": "SELECT COUNT(id) FROM cards WHERE availability = 'mtgo' AND borderColor = 'black'",
-    "gold_schema": [
-      "card_games.cards"
-    ]
-  },
-  {
-    "question_id": 375,
-    "db_id": "card_games",
-    "question": "List down all the card IDs with converted mana cost of 0.",
-    "SQL": "SELECT id FROM cards WHERE convertedManaCost = 0",
-    "gold_schema": [
-      "card_games.cards"
-    ]
-  },
-  {
-    "question_id": 376,
-    "db_id": "card_games",
-    "question": "What are the card layout of cards with keyword of flying?",
-    "SQL": "SELECT layout FROM cards WHERE keywords = 'Flying'",
-    "gold_schema": [
-      "card_games.cards"
-    ]
-  },
-  {
-    "question_id": 377,
-    "db_id": "card_games",
-    "question": "How many cards with original type of \"Summon - Angel\" have subtype other than \"Angel\"?",
-    "SQL": "SELECT COUNT(id) FROM cards WHERE originalType = 'Summon - Angel' AND subtypes != 'Angel'",
-    "gold_schema": [
-      "card_games.cards"
-    ]
-  },
-  {
-    "question_id": 378,
-    "db_id": "card_games",
-    "question": "What are the foiled cards that are incredibly powerful when paired with non foiled cards? List the IDs.",
-    "SQL": "SELECT id FROM cards WHERE cardKingdomId IS NOT NULL AND cardKingdomFoilId IS NOT NULL",
-    "gold_schema": [
-      "card_games.cards"
-    ]
-  },
-  {
-    "question_id": 379,
-    "db_id": "card_games",
-    "question": "What are the cards belong to duel deck a? List the ID.",
-    "SQL": "SELECT id FROM cards WHERE duelDeck = 'a'",
-    "gold_schema": [
-      "card_games.cards"
-    ]
-  },
-  {
-    "question_id": 380,
-    "db_id": "card_games",
-    "question": "List the edhrecRank for cards with frame version 2015.",
-    "SQL": "SELECT edhrecRank FROM cards WHERE frameVersion = 2015",
-    "gold_schema": [
-      "card_games.cards"
     ]
   },
   {
@@ -3886,105 +2959,6 @@
     "gold_schema": [
       "card_games.cards",
       "card_games.ruling"
-    ]
-  },
-  {
-    "question_id": 393,
-    "db_id": "card_games",
-    "question": "On how many cards designed by John Avon is its foil non-powerful?",
-    "SQL": "SELECT COUNT(id) FROM cards WHERE (cardKingdomId IS NULL OR cardKingdomFoilId IS NULL) AND artist = 'John Avon'",
-    "gold_schema": [
-      "card_games.cards"
-    ]
-  },
-  {
-    "question_id": 394,
-    "db_id": "card_games",
-    "question": "How many white bordered cards are powerful?",
-    "SQL": "SELECT COUNT(id) FROM cards WHERE borderColor = 'white' AND cardKingdomId IS NOT NULL AND cardKingdomFoilId IS NOT NULL",
-    "gold_schema": [
-      "card_games.cards"
-    ]
-  },
-  {
-    "question_id": 395,
-    "db_id": "card_games",
-    "question": "How many cards designed by UDON and available in mtgo print type has a starting maximum hand size of -1?",
-    "SQL": "SELECT COUNT(id) FROM cards WHERE hAND = '-1' AND artist = 'UDON' AND Availability = 'print' AND type = 'mtgo'",
-    "gold_schema": [
-      "card_games.cards"
-    ]
-  },
-  {
-    "question_id": 396,
-    "db_id": "card_games",
-    "question": "How many cards with a 1993 frame version and available on paper have a sensitive content warning?",
-    "SQL": "SELECT COUNT(id) FROM cards WHERE frameVersion = 1993 AND availability = 'paper' AND hasContentWarning = 1",
-    "gold_schema": [
-      "card_games.cards"
-    ]
-  },
-  {
-    "question_id": 397,
-    "db_id": "card_games",
-    "question": "What is the mana cost of cards with a normal layout, a 2003 frame version, with a black border color, and available in paper and mtgo?",
-    "SQL": "SELECT manaCost FROM cards WHERE availability = 'mtgo,paper' AND borderColor = 'black' AND frameVersion = 2003 AND layout = 'normal'",
-    "gold_schema": [
-      "card_games.cards"
-    ]
-  },
-  {
-    "question_id": 398,
-    "db_id": "card_games",
-    "question": "How much unconverted mana do all the cards created by Rob Alexander cost in total?",
-    "SQL": "SELECT SUM(manaCost) FROM cards WHERE artist = 'Rob Alexander'",
-    "gold_schema": [
-      "card_games.cards"
-    ]
-  },
-  {
-    "question_id": 399,
-    "db_id": "card_games",
-    "question": "Lists all types of cards available in arena.",
-    "SQL": "SELECT DISTINCT subtypes, supertypes FROM cards WHERE availability = 'arena' AND subtypes IS NOT NULL AND supertypes IS NOT NULL",
-    "gold_schema": [
-      "card_games.cards"
-    ]
-  },
-  {
-    "question_id": 400,
-    "db_id": "card_games",
-    "question": "Lists the set code of all cards translated into Spanish.",
-    "SQL": "SELECT setCode FROM set_translations WHERE language = 'Spanish'",
-    "gold_schema": [
-      "card_games.set_translations"
-    ]
-  },
-  {
-    "question_id": 401,
-    "db_id": "card_games",
-    "question": "What percentage of legendary frame effect cards have a maximum starting maximun hand\nsize of +3?",
-    "SQL": "SELECT SUM(CASE WHEN hAND = '+3' THEN 1.0 ELSE 0 END) / COUNT(id) * 100 FROM cards WHERE frameEffects = 'legendary'",
-    "gold_schema": [
-      "card_games.cards"
-    ]
-  },
-  {
-    "question_id": 402,
-    "db_id": "card_games",
-    "question": "What is the percentage of Story Spotlight cards that also have a text box? List them by their ID.",
-    "SQL": "SELECT CAST(SUM(CASE WHEN isTextless = 0 THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(id) FROM cards WHERE isStorySpotlight = 1",
-    "gold_schema": [
-      "card_games.cards"
-    ]
-  },
-  {
-    "question_id": 403,
-    "db_id": "card_games",
-    "question": "Calculate the percentage of cards in Spanish. List them by name.",
-    "SQL": "SELECT ( SELECT CAST(SUM(CASE WHEN language = 'Spanish' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) FROM foreign_data ), name FROM foreign_data WHERE language = 'Spanish'",
-    "gold_schema": [
-      "card_games.foreign_data"
     ]
   },
   {
@@ -4130,87 +3104,6 @@
     ]
   },
   {
-    "question_id": 418,
-    "db_id": "card_games",
-    "question": "What kind of printing is on the card that Daren Bader created?",
-    "SQL": "SELECT DISTINCT availability FROM cards WHERE artist = 'Daren Bader'",
-    "gold_schema": [
-      "card_games.cards"
-    ]
-  },
-  {
-    "question_id": 419,
-    "db_id": "card_games",
-    "question": "How many color cards with no borders have been ranked higher than 12000 on EDHRec?",
-    "SQL": "SELECT COUNT(id) FROM cards WHERE edhrecRank > 12000 AND borderColor = 'borderless'",
-    "gold_schema": [
-      "card_games.cards"
-    ]
-  },
-  {
-    "question_id": 420,
-    "db_id": "card_games",
-    "question": "How many cards are oversized, reprinted, and printed for promotions?",
-    "SQL": "SELECT COUNT(id) FROM cards WHERE isOversized = 1 AND isReprint = 1 AND isPromo = 1",
-    "gold_schema": [
-      "card_games.cards"
-    ]
-  },
-  {
-    "question_id": 421,
-    "db_id": "card_games",
-    "question": "Please list top three unknown power cards that have promotional types for arena league in alphabetical order.",
-    "SQL": "SELECT name FROM cards WHERE (power IS NULL OR power LIKE '%*%') AND promoTypes = 'arenaleague' ORDER BY name LIMIT 3",
-    "gold_schema": [
-      "card_games.cards"
-    ]
-  },
-  {
-    "question_id": 422,
-    "db_id": "card_games",
-    "question": "What is the language of the card with the multiverse number 149934?",
-    "SQL": "SELECT language FROM foreign_data WHERE multiverseid = 149934",
-    "gold_schema": [
-      "card_games.foreign_data"
-    ]
-  },
-  {
-    "question_id": 423,
-    "db_id": "card_games",
-    "question": "Please provide the ids of top three powerful pairs of Kingdom Foil and Kingdom Cards sorted by Kingdom Foil id in alphabetical order.",
-    "SQL": "SELECT cardKingdomFoilId, cardKingdomId FROM cards WHERE cardKingdomFoilId IS NOT NULL AND cardKingdomId IS NOT NULL ORDER BY cardKingdomFoilId LIMIT 3",
-    "gold_schema": [
-      "card_games.cards"
-    ]
-  },
-  {
-    "question_id": 424,
-    "db_id": "card_games",
-    "question": "What proportion of cards do not have a text box with a normal layout?",
-    "SQL": "SELECT CAST(SUM(CASE WHEN isTextless = 1 AND layout = 'normal' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) FROM cards",
-    "gold_schema": [
-      "card_games.cards"
-    ]
-  },
-  {
-    "question_id": 425,
-    "db_id": "card_games",
-    "question": "What are the card numbers that don't have multiple faces on a single card and have the subtypes Angel and Wizard?",
-    "SQL": "SELECT id FROM cards WHERE subtypes = 'Angel,Wizard' AND side IS NULL",
-    "gold_schema": [
-      "card_games.cards"
-    ]
-  },
-  {
-    "question_id": 426,
-    "db_id": "card_games",
-    "question": "Please provide top three sets that don't appear in Magic: The Gathering Online, along with their names in in alphabetical order.",
-    "SQL": "SELECT name FROM sets WHERE mtgoCode IS NULL ORDER BY name LIMIT 3",
-    "gold_schema": [
-      "card_games.sets"
-    ]
-  },
-  {
     "question_id": 427,
     "db_id": "card_games",
     "question": "What languages are available in the set known as Archenemy on the magic card market and having the code ARC?",
@@ -4288,60 +3181,6 @@
     "gold_schema": [
       "card_games.sets",
       "card_games.set_translations"
-    ]
-  },
-  {
-    "question_id": 435,
-    "db_id": "card_games",
-    "question": "How many card border with black color ? List out the card id.",
-    "SQL": "SELECT id FROM cards WHERE borderColor = 'black' GROUP BY id",
-    "gold_schema": [
-      "card_games.cards"
-    ]
-  },
-  {
-    "question_id": 436,
-    "db_id": "card_games",
-    "question": "How many cards have frame effect as extendedart? List out the id of those cards.",
-    "SQL": "SELECT id FROM cards WHERE frameEffects = 'extendedart' GROUP BY id",
-    "gold_schema": [
-      "card_games.cards"
-    ]
-  },
-  {
-    "question_id": 437,
-    "db_id": "card_games",
-    "question": "Among black card borders, which card has full artwork?",
-    "SQL": "SELECT id FROM cards WHERE borderColor = 'black' AND isFullArt = 1",
-    "gold_schema": [
-      "card_games.cards"
-    ]
-  },
-  {
-    "question_id": 438,
-    "db_id": "card_games",
-    "question": "Point out the language of set id \"174\"?",
-    "SQL": "SELECT language FROM set_translations WHERE id = 174",
-    "gold_schema": [
-      "card_games.set_translations"
-    ]
-  },
-  {
-    "question_id": 439,
-    "db_id": "card_games",
-    "question": "List out the set name of the set code \"ALL\".",
-    "SQL": "SELECT name FROM sets WHERE code = 'ALL'",
-    "gold_schema": [
-      "card_games.sets"
-    ]
-  },
-  {
-    "question_id": 440,
-    "db_id": "card_games",
-    "question": "Which foreign language used by \"A Pedra Fellwar\"?",
-    "SQL": "SELECT DISTINCT language FROM foreign_data WHERE name = 'A Pedra Fellwar'",
-    "gold_schema": [
-      "card_games.foreign_data"
     ]
   },
   {
@@ -4432,114 +3271,6 @@
     "gold_schema": [
       "card_games.cards",
       "card_games.foreign_data"
-    ]
-  },
-  {
-    "question_id": 450,
-    "db_id": "card_games",
-    "question": "Of all the cards that are designed by Aaron Miller, how many of them are incredibly powerful?",
-    "SQL": "SELECT SUM(CASE WHEN artist = 'Aaron Miller' AND cardKingdomFoilId IS NOT NULL AND cardKingdomId IS NOT NULL THEN 1 ELSE 0 END) FROM cards",
-    "gold_schema": [
-      "card_games.cards"
-    ]
-  },
-  {
-    "question_id": 451,
-    "db_id": "card_games",
-    "question": "How many cards available in paper have a positive starting maximum hand size?",
-    "SQL": "SELECT SUM(CASE WHEN availability = 'paper' AND hAND LIKE '+%' AND hAND != '+0' THEN 1 ELSE 0 END) FROM cards",
-    "gold_schema": [
-      "card_games.cards"
-    ]
-  },
-  {
-    "question_id": 452,
-    "db_id": "card_games",
-    "question": "Please list the names of the cards that have a text box.",
-    "SQL": "SELECT DISTINCT name FROM cards WHERE isTextless = 0",
-    "gold_schema": [
-      "card_games.cards"
-    ]
-  },
-  {
-    "question_id": 453,
-    "db_id": "card_games",
-    "question": "What's the unconverted mana cost of the card \"Ancestor's Chosen\"?",
-    "SQL": "SELECT DISTINCT manaCost FROM cards WHERE name = 'Ancestor''s Chosen'",
-    "gold_schema": [
-      "card_games.cards"
-    ]
-  },
-  {
-    "question_id": 454,
-    "db_id": "card_games",
-    "question": "Among the cards with a white border color, how many of them have unknown power?",
-    "SQL": "SELECT SUM(CASE WHEN power LIKE '%*%' OR power IS NULL THEN 1 ELSE 0 END) FROM cards WHERE borderColor = 'white'",
-    "gold_schema": [
-      "card_games.cards"
-    ]
-  },
-  {
-    "question_id": 455,
-    "db_id": "card_games",
-    "question": "Which of the cards that are a promotional painting have multiple faces on the same card? Please list their names.",
-    "SQL": "SELECT DISTINCT name FROM cards WHERE isPromo = 1 AND side IS NOT NULL",
-    "gold_schema": [
-      "card_games.cards"
-    ]
-  },
-  {
-    "question_id": 456,
-    "db_id": "card_games",
-    "question": "What's the list of all types for the card \"Molimo, Maro-Sorcerer\"?",
-    "SQL": "SELECT DISTINCT subtypes, supertypes FROM cards WHERE name = 'Molimo, Maro-Sorcerer'",
-    "gold_schema": [
-      "card_games.cards"
-    ]
-  },
-  {
-    "question_id": 457,
-    "db_id": "card_games",
-    "question": "Please list the websites where I can purchase the cards that have the promotional type of \"bundle\".",
-    "SQL": "SELECT DISTINCT purchaseUrls FROM cards WHERE promoTypes = 'bundle'",
-    "gold_schema": [
-      "card_games.cards"
-    ]
-  },
-  {
-    "question_id": 458,
-    "db_id": "card_games",
-    "question": "How many artists have designed a card with a black border color and is available in both \"arena\" and \"mtgo\" printing type?",
-    "SQL": "SELECT COUNT(CASE WHEN availability LIKE '%arena,mtgo%' THEN 1 ELSE NULL END) FROM cards",
-    "gold_schema": [
-      "card_games.cards"
-    ]
-  },
-  {
-    "question_id": 459,
-    "db_id": "card_games",
-    "question": "Which card costs more converted mana, \"Serra Angel\" or \"Shrine Keeper\"?",
-    "SQL": "SELECT name FROM cards WHERE name IN ('Serra Angel', 'Shrine Keeper') ORDER BY convertedManaCost DESC LIMIT 1",
-    "gold_schema": [
-      "card_games.cards"
-    ]
-  },
-  {
-    "question_id": 460,
-    "db_id": "card_games",
-    "question": "Which artist designed the card whose promotional name is \"Battra, Dark Destroyer\"?",
-    "SQL": "SELECT artist FROM cards WHERE flavorName = 'Battra, Dark Destroyer'",
-    "gold_schema": [
-      "card_games.cards"
-    ]
-  },
-  {
-    "question_id": 461,
-    "db_id": "card_games",
-    "question": "Please list the names of the top 3 cards with the highest converted mana cost and have a 2003 card frame style.",
-    "SQL": "SELECT name FROM cards WHERE frameVersion = 2003 ORDER BY convertedManaCost DESC LIMIT 3",
-    "gold_schema": [
-      "card_games.cards"
     ]
   },
   {
@@ -4805,60 +3536,6 @@
     ]
   },
   {
-    "question_id": 488,
-    "db_id": "card_games",
-    "question": "What's the code for the set which was released on 2017/7/14?",
-    "SQL": "SELECT code FROM sets WHERE releaseDate = '2017-07-14' GROUP BY releaseDate, code",
-    "gold_schema": [
-      "card_games.sets"
-    ]
-  },
-  {
-    "question_id": 489,
-    "db_id": "card_games",
-    "question": "List the keyrune code for the set whose code is 'PKHC'.",
-    "SQL": "SELECT keyruneCode FROM sets WHERE code = 'PKHC'",
-    "gold_schema": [
-      "card_games.sets"
-    ]
-  },
-  {
-    "question_id": 490,
-    "db_id": "card_games",
-    "question": "For the set which had 'SS2' as the code, what is its magic card market id?",
-    "SQL": "SELECT mcmId FROM sets WHERE code = 'SS2'",
-    "gold_schema": [
-      "card_games.sets"
-    ]
-  },
-  {
-    "question_id": 491,
-    "db_id": "card_games",
-    "question": "What's the magic card market name for the set which was released on 2017/6/9?",
-    "SQL": "SELECT mcmName FROM sets WHERE releaseDate = '2017-06-09'",
-    "gold_schema": [
-      "card_games.sets"
-    ]
-  },
-  {
-    "question_id": 492,
-    "db_id": "card_games",
-    "question": "For the set \"From the Vault: Lore\", what is its expansion type?",
-    "SQL": "SELECT type FROM sets WHERE name LIKE '%FROM the Vault: Lore%'",
-    "gold_schema": [
-      "card_games.sets"
-    ]
-  },
-  {
-    "question_id": 493,
-    "db_id": "card_games",
-    "question": "For the set \"Commander 2014 Oversized\" , give its parent code.",
-    "SQL": "SELECT parentCode FROM sets WHERE name = 'Commander 2014 Oversized'",
-    "gold_schema": [
-      "card_games.sets"
-    ]
-  },
-  {
     "question_id": 494,
     "db_id": "card_games",
     "question": "For all cards illustrated by Jim Pavelec. and describe the text of the ruling of these cards. Do these cards have missing or degraded properties and values.",
@@ -4999,60 +3676,6 @@
     ]
   },
   {
-    "question_id": 508,
-    "db_id": "card_games",
-    "question": "What are the available printing types of the cards that doesn't have a text box created by Aleksi Briclot?",
-    "SQL": "SELECT DISTINCT availability FROM cards WHERE artist = 'Aleksi Briclot' AND isTextless = 1",
-    "gold_schema": [
-      "card_games.cards"
-    ]
-  },
-  {
-    "question_id": 509,
-    "db_id": "card_games",
-    "question": "What is the unique id of the set that has the highest number of cards?",
-    "SQL": "SELECT id FROM sets ORDER BY baseSetSize DESC LIMIT 1",
-    "gold_schema": [
-      "card_games.sets"
-    ]
-  },
-  {
-    "question_id": 510,
-    "db_id": "card_games",
-    "question": "Among the cards that doesn't have multiple faces on the same card, who is the illustrator of the card art that has the highest cost of converted mana?",
-    "SQL": "SELECT artist FROM cards WHERE side IS NULL ORDER BY convertedManaCost DESC LIMIT 1",
-    "gold_schema": [
-      "card_games.cards"
-    ]
-  },
-  {
-    "question_id": 511,
-    "db_id": "card_games",
-    "question": "What is the most common visual frame effects among the incredibly powerful foils?",
-    "SQL": "SELECT frameEffects FROM cards WHERE cardKingdomFoilId IS NOT NULL AND cardKingdomId IS NOT NULL GROUP BY frameEffects ORDER BY COUNT(frameEffects) DESC LIMIT 1",
-    "gold_schema": [
-      "card_games.cards"
-    ]
-  },
-  {
-    "question_id": 512,
-    "db_id": "card_games",
-    "question": "How many cards with unknown power that can't be found in foil is in duel deck A?",
-    "SQL": "SELECT SUM(CASE WHEN power LIKE '%*%' OR power IS NULL THEN 1 ELSE 0 END) FROM cards WHERE hasFoil = 0 AND duelDeck = 'a'",
-    "gold_schema": [
-      "card_games.cards"
-    ]
-  },
-  {
-    "question_id": 513,
-    "db_id": "card_games",
-    "question": "Among the sets whose expansion type is Commander, which set has the highest total number of cards including promotional and related supplemental products but excluding Alchemy modifications? Indicate the id of the set.",
-    "SQL": "SELECT id FROM sets WHERE type = 'commander' ORDER BY totalSetSize DESC LIMIT 1",
-    "gold_schema": [
-      "card_games.sets"
-    ]
-  },
-  {
     "question_id": 514,
     "db_id": "card_games",
     "question": "In duels, what are the top 10 cards with the highest uncoverted mana cost?",
@@ -5153,33 +3776,6 @@
     ]
   },
   {
-    "question_id": 524,
-    "db_id": "card_games",
-    "question": "List the artists who illustrated cards with black borders which are available only in arena.",
-    "SQL": "SELECT DISTINCT artist FROM cards WHERE availability = 'arena' AND BorderColor = 'black'",
-    "gold_schema": [
-      "card_games.cards"
-    ]
-  },
-  {
-    "question_id": 525,
-    "db_id": "card_games",
-    "question": "Find the uuid of cards in which the old school format is restricted or banned.",
-    "SQL": "SELECT uuid FROM legalities WHERE format = 'oldschool' AND (status = 'Banned' OR status = 'Restricted')",
-    "gold_schema": [
-      "card_games.legalities"
-    ]
-  },
-  {
-    "question_id": 526,
-    "db_id": "card_games",
-    "question": "Among the card designed by Matthew D. Wilson, how many are available only in the paper?",
-    "SQL": "SELECT COUNT(id) FROM cards WHERE artist = 'Matthew D. Wilson' AND availability = 'paper'",
-    "gold_schema": [
-      "card_games.cards"
-    ]
-  },
-  {
     "question_id": 527,
     "db_id": "card_games",
     "question": "What are the rulings for the card named and designed by Kev Walker? List them in descending order of dates.",
@@ -5218,60 +3814,6 @@
     "gold_schema": [
       "card_games.cards",
       "card_games.legalities"
-    ]
-  },
-  {
-    "question_id": 531,
-    "db_id": "codebase_community",
-    "question": "Which user has a higher reputation, Harlan or Jarrod Dixon?",
-    "SQL": "SELECT DisplayName FROM users WHERE DisplayName IN ('Harlan', 'Jarrod Dixon') AND Reputation = ( SELECT MAX(Reputation) FROM users WHERE DisplayName IN ('Harlan', 'Jarrod Dixon') )",
-    "gold_schema": [
-      "codebase_community.users"
-    ]
-  },
-  {
-    "question_id": 532,
-    "db_id": "codebase_community",
-    "question": "Please list the display names of all the users whose accounts were created in the year 2014.",
-    "SQL": "SELECT DisplayName FROM users WHERE STRFTIME('%Y', CreationDate) = '2014'",
-    "gold_schema": [
-      "codebase_community.users"
-    ]
-  },
-  {
-    "question_id": 533,
-    "db_id": "codebase_community",
-    "question": "How many users last accessed the website after 2014/9/1?",
-    "SQL": "SELECT COUNT(Id) FROM users WHERE date(LastAccessDate) > '2014-09-01'",
-    "gold_schema": [
-      "codebase_community.users"
-    ]
-  },
-  {
-    "question_id": 534,
-    "db_id": "codebase_community",
-    "question": "What is the display name of the user who has the most number of views?",
-    "SQL": "SELECT DisplayName FROM users WHERE Views = ( SELECT MAX(Views) FROM users )",
-    "gold_schema": [
-      "codebase_community.users"
-    ]
-  },
-  {
-    "question_id": 535,
-    "db_id": "codebase_community",
-    "question": "Among the users who have more than 100 upvotes, how many of them have more then 1 downvotes?",
-    "SQL": "SELECT COUNT(Id) FROM users WHERE Upvotes > 100 AND Downvotes > 1",
-    "gold_schema": [
-      "codebase_community.users"
-    ]
-  },
-  {
-    "question_id": 536,
-    "db_id": "codebase_community",
-    "question": "How many users with more than 10 views created their account after the year 2013?",
-    "SQL": "SELECT COUNT(id) FROM users WHERE STRFTIME('%Y', CreationDate) > '2013' AND Views > 10",
-    "gold_schema": [
-      "codebase_community.users"
     ]
   },
   {
@@ -5485,33 +4027,6 @@
     ]
   },
   {
-    "question_id": 558,
-    "db_id": "codebase_community",
-    "question": "How many votes did the user No.58 take on 2010/7/19?",
-    "SQL": "SELECT COUNT(Id) FROM votes WHERE UserId = 58 AND CreationDate = '2010-07-19'",
-    "gold_schema": [
-      "codebase_community.votes"
-    ]
-  },
-  {
-    "question_id": 559,
-    "db_id": "codebase_community",
-    "question": "Indicate the creation date of the maximum number of votes.",
-    "SQL": "SELECT CreationDate FROM votes GROUP BY CreationDate ORDER BY COUNT(Id) DESC LIMIT 1",
-    "gold_schema": [
-      "codebase_community.votes"
-    ]
-  },
-  {
-    "question_id": 560,
-    "db_id": "codebase_community",
-    "question": "Give the number of \"Revival\" badges.",
-    "SQL": "SELECT COUNT(Id) FROM badges WHERE Name = 'Revival'",
-    "gold_schema": [
-      "codebase_community.badges"
-    ]
-  },
-  {
     "question_id": 561,
     "db_id": "codebase_community",
     "question": "What is the title for the post which got the highest score comment?",
@@ -5619,33 +4134,6 @@
     "gold_schema": [
       "codebase_community.votes",
       "codebase_community.posts"
-    ]
-  },
-  {
-    "question_id": 572,
-    "db_id": "codebase_community",
-    "question": "How many views did the post titled 'Integration of Weka and/or RapidMiner into Informatica PowerCenter/Developer' get?",
-    "SQL": "SELECT ViewCount FROM posts WHERE Title = 'Integration of Weka and/or RapidMiner into Informatica PowerCenter/Developer'",
-    "gold_schema": [
-      "codebase_community.posts"
-    ]
-  },
-  {
-    "question_id": 573,
-    "db_id": "codebase_community",
-    "question": "Write the contents of comments with a score of 17.",
-    "SQL": "SELECT Text FROM comments WHERE Score = 17",
-    "gold_schema": [
-      "codebase_community.comments"
-    ]
-  },
-  {
-    "question_id": 574,
-    "db_id": "codebase_community",
-    "question": "Which user has the website URL listed at 'http://stackoverflow.com'",
-    "SQL": "SELECT DisplayName FROM users WHERE WebsiteUrl = 'http://stackoverflow.com'",
-    "gold_schema": [
-      "codebase_community.users"
     ]
   },
   {
@@ -5780,51 +4268,6 @@
     ]
   },
   {
-    "question_id": 588,
-    "db_id": "codebase_community",
-    "question": "Give the total number of comments posted by user ID 13.",
-    "SQL": "SELECT COUNT(Id) FROM comments WHERE UserId = 13",
-    "gold_schema": [
-      "codebase_community.comments"
-    ]
-  },
-  {
-    "question_id": 589,
-    "db_id": "codebase_community",
-    "question": "Which user ID has the highest reputation?",
-    "SQL": "SELECT Id FROM users WHERE Reputation = ( SELECT MAX(Reputation) FROM users )",
-    "gold_schema": [
-      "codebase_community.users"
-    ]
-  },
-  {
-    "question_id": 590,
-    "db_id": "codebase_community",
-    "question": "Which user ID has the lowest view?",
-    "SQL": "SELECT Id FROM users WHERE Views = ( SELECT MIN(Views) FROM users )",
-    "gold_schema": [
-      "codebase_community.users"
-    ]
-  },
-  {
-    "question_id": 591,
-    "db_id": "codebase_community",
-    "question": "How many users are awarded with supporter badge during year 2011?",
-    "SQL": "SELECT COUNT(Id) FROM badges WHERE STRFTIME('%Y', Date) = '2011' AND Name = 'Supporter'",
-    "gold_schema": [
-      "codebase_community.badges"
-    ]
-  },
-  {
-    "question_id": 592,
-    "db_id": "codebase_community",
-    "question": "How many users are awarded with more than 5 badges?",
-    "SQL": "SELECT UserId FROM ( SELECT UserId, COUNT(Name) AS num FROM badges GROUP BY UserId ) T WHERE T.num > 5",
-    "gold_schema": [
-      "codebase_community.badges"
-    ]
-  },
-  {
     "question_id": 593,
     "db_id": "codebase_community",
     "question": "How many users from New York have a teacher and supporter badge?",
@@ -5873,15 +4316,6 @@
     "gold_schema": [
       "codebase_community.badges",
       "codebase_community.users"
-    ]
-  },
-  {
-    "question_id": 598,
-    "db_id": "codebase_community",
-    "question": "What is the percentage difference of student badges given during 2010 and 2011?",
-    "SQL": "SELECT CAST(SUM(IIF(STRFTIME('%Y', Date) = '2010', 1, 0)) AS REAL) * 100 / COUNT(Id) - CAST(SUM(IIF(STRFTIME('%Y', Date) = '2011', 1, 0)) AS REAL) * 100 / COUNT(Id) FROM badges WHERE Name = 'Student'",
-    "gold_schema": [
-      "codebase_community.badges"
     ]
   },
   {
@@ -5941,51 +4375,6 @@
     "SQL": "SELECT AVG(T1.UpVotes), AVG(T1.Age) FROM users AS T1 INNER JOIN ( SELECT OwnerUserId, COUNT(*) AS post_count FROM posts GROUP BY OwnerUserId HAVING post_count > 10) AS T2 ON T1.Id = T2.OwnerUserId",
     "gold_schema": [
       "codebase_community.users",
-      "codebase_community.posts"
-    ]
-  },
-  {
-    "question_id": 605,
-    "db_id": "codebase_community",
-    "question": "How many users obtained the \"Announcer\" badge?",
-    "SQL": "SELECT COUNT(id) FROM badges WHERE Name = 'Announcer'",
-    "gold_schema": [
-      "codebase_community.badges"
-    ]
-  },
-  {
-    "question_id": 606,
-    "db_id": "codebase_community",
-    "question": "List out the name of badges that users obtained on 7/19/2010 7:39:08 PM.",
-    "SQL": "SELECT Name FROM badges WHERE Date = '2010-07-19 19:39:08.0'",
-    "gold_schema": [
-      "codebase_community.badges"
-    ]
-  },
-  {
-    "question_id": 607,
-    "db_id": "codebase_community",
-    "question": "How many positive comments are there on the list?",
-    "SQL": "SELECT COUNT(id) FROM comments WHERE score > 60",
-    "gold_schema": [
-      "codebase_community.comments"
-    ]
-  },
-  {
-    "question_id": 608,
-    "db_id": "codebase_community",
-    "question": "State the detailed content of the comment which was created on 7/19/2010 7:25:47 PM.",
-    "SQL": "SELECT Text FROM comments WHERE CreationDate = '2010-07-19 19:16:14.0'",
-    "gold_schema": [
-      "codebase_community.comments"
-    ]
-  },
-  {
-    "question_id": 609,
-    "db_id": "codebase_community",
-    "question": "How many posts have a score of 10 on the list?",
-    "SQL": "SELECT COUNT(id) FROM posts WHERE Score = 10",
-    "gold_schema": [
       "codebase_community.posts"
     ]
   },
@@ -6130,60 +4519,6 @@
     ]
   },
   {
-    "question_id": 624,
-    "db_id": "codebase_community",
-    "question": "What is the name of user with the ID of 30?",
-    "SQL": "SELECT DisplayName FROM users WHERE Id = 30",
-    "gold_schema": [
-      "codebase_community.users"
-    ]
-  },
-  {
-    "question_id": 625,
-    "db_id": "codebase_community",
-    "question": "How many users were from New York?",
-    "SQL": "SELECT COUNT(Id) FROM users WHERE Location = 'New York'",
-    "gold_schema": [
-      "codebase_community.users"
-    ]
-  },
-  {
-    "question_id": 626,
-    "db_id": "codebase_community",
-    "question": "How many votes were made in 2010?",
-    "SQL": "SELECT COUNT(id) FROM votes WHERE STRFTIME('%Y', CreationDate) = '2010'",
-    "gold_schema": [
-      "codebase_community.votes"
-    ]
-  },
-  {
-    "question_id": 627,
-    "db_id": "codebase_community",
-    "question": "How many users were adult?",
-    "SQL": "SELECT COUNT(id) FROM users WHERE Age BETWEEN 19 AND 65",
-    "gold_schema": [
-      "codebase_community.users"
-    ]
-  },
-  {
-    "question_id": 628,
-    "db_id": "codebase_community",
-    "question": "Which users have the highest number of views?",
-    "SQL": "SELECT Id, DisplayName FROM users WHERE Views = ( SELECT MAX(Views) FROM users )",
-    "gold_schema": [
-      "codebase_community.users"
-    ]
-  },
-  {
-    "question_id": 629,
-    "db_id": "codebase_community",
-    "question": "Calculate the ratio of votes in 2010 and 2011.",
-    "SQL": "SELECT CAST(SUM(IIF(STRFTIME('%Y', CreationDate) = '2010', 1, 0)) AS REAL) / SUM(IIF(STRFTIME('%Y', CreationDate) = '2011', 1, 0)) FROM votes",
-    "gold_schema": [
-      "codebase_community.votes"
-    ]
-  },
-  {
     "question_id": 630,
     "db_id": "codebase_community",
     "question": "What is the name of tags used by John Stauffer's?",
@@ -6301,51 +4636,6 @@
       "codebase_community.users",
       "codebase_community.posthistory",
       "codebase_community.posts"
-    ]
-  },
-  {
-    "question_id": 641,
-    "db_id": "codebase_community",
-    "question": "How many users received commentator badges in 2014?",
-    "SQL": "SELECT COUNT(Id) FROM badges WHERE Name = 'Commentator' AND STRFTIME('%Y', Date) = '2014'",
-    "gold_schema": [
-      "codebase_community.badges"
-    ]
-  },
-  {
-    "question_id": 642,
-    "db_id": "codebase_community",
-    "question": "How many posts were created on 21st July, 2010?",
-    "SQL": "SELECT COUNT(id) FROM postHistory WHERE date(CreationDate) = '2010-07-21'",
-    "gold_schema": [
-      "codebase_community.posthistory"
-    ]
-  },
-  {
-    "question_id": 643,
-    "db_id": "codebase_community",
-    "question": "What are the display names and ages of user who got the highest in views?",
-    "SQL": "SELECT DisplayName, Age FROM users WHERE Views = ( SELECT MAX(Views) FROM users )",
-    "gold_schema": [
-      "codebase_community.users"
-    ]
-  },
-  {
-    "question_id": 644,
-    "db_id": "codebase_community",
-    "question": "Provide the last edit date and last edit user ID for the post \"Detecting a given face in a database of facial images\".",
-    "SQL": "SELECT LastEditDate, LastEditorUserId FROM posts WHERE Title = 'Detecting a given face in a database of facial images'",
-    "gold_schema": [
-      "codebase_community.posts"
-    ]
-  },
-  {
-    "question_id": 645,
-    "db_id": "codebase_community",
-    "question": "How many negative comments were given by user ID 13?",
-    "SQL": "SELECT COUNT(Id) FROM comments WHERE UserId = 13 AND Score < 60",
-    "gold_schema": [
-      "codebase_community.comments"
     ]
   },
   {
@@ -6470,42 +4760,6 @@
     ]
   },
   {
-    "question_id": 658,
-    "db_id": "codebase_community",
-    "question": "What are the titles of the top 5 posts with the highest popularity?",
-    "SQL": "SELECT Title FROM posts ORDER BY ViewCount DESC LIMIT 5",
-    "gold_schema": [
-      "codebase_community.posts"
-    ]
-  },
-  {
-    "question_id": 659,
-    "db_id": "codebase_community",
-    "question": "How many tags have post count between 5,000 to 7,000?",
-    "SQL": "SELECT COUNT(Id) FROM tags WHERE Count BETWEEN 5000 AND 7000",
-    "gold_schema": [
-      "codebase_community.tags"
-    ]
-  },
-  {
-    "question_id": 660,
-    "db_id": "codebase_community",
-    "question": "What is the owner user id of the most valuable post?",
-    "SQL": "SELECT OwnerUserId FROM posts WHERE FavoriteCount = ( SELECT MAX(FavoriteCount) FROM posts )",
-    "gold_schema": [
-      "codebase_community.posts"
-    ]
-  },
-  {
-    "question_id": 661,
-    "db_id": "codebase_community",
-    "question": "How old is the most influential user?",
-    "SQL": "SELECT Age FROM users WHERE Reputation = ( SELECT MAX(Reputation) FROM users )",
-    "gold_schema": [
-      "codebase_community.users"
-    ]
-  },
-  {
     "question_id": 662,
     "db_id": "codebase_community",
     "question": "How many posts with votes that were created in 2011 have a bounty of 50?",
@@ -6513,15 +4767,6 @@
     "gold_schema": [
       "codebase_community.votes",
       "codebase_community.posts"
-    ]
-  },
-  {
-    "question_id": 663,
-    "db_id": "codebase_community",
-    "question": "What is the id of the youngest user?",
-    "SQL": "SELECT Id FROM users WHERE Age = ( SELECT MIN(Age) FROM users )",
-    "gold_schema": [
-      "codebase_community.users"
     ]
   },
   {
@@ -6625,33 +4870,6 @@
     ]
   },
   {
-    "question_id": 674,
-    "db_id": "codebase_community",
-    "question": "Who has the highest reputation? Please give the display name.",
-    "SQL": "SELECT DisplayName FROM users WHERE Reputation = ( SELECT MAX(Reputation) FROM users )",
-    "gold_schema": [
-      "codebase_community.users"
-    ]
-  },
-  {
-    "question_id": 675,
-    "db_id": "codebase_community",
-    "question": "How many users whose reputations are higher than 2000 and the number of views is higher than 1000?",
-    "SQL": "SELECT COUNT(id) FROM users WHERE Reputation > 2000 AND Views > 1000",
-    "gold_schema": [
-      "codebase_community.users"
-    ]
-  },
-  {
-    "question_id": 676,
-    "db_id": "codebase_community",
-    "question": "Please list all display names of users who are adults.",
-    "SQL": "SELECT DisplayName FROM users WHERE Age BETWEEN 19 AND 65",
-    "gold_schema": [
-      "codebase_community.users"
-    ]
-  },
-  {
     "question_id": 677,
     "db_id": "codebase_community",
     "question": "How many posts did Jay Stevens have in 2010?",
@@ -6722,15 +4940,6 @@
     ]
   },
   {
-    "question_id": 684,
-    "db_id": "codebase_community",
-    "question": "Identify the percentage of teenage users.",
-    "SQL": "SELECT CAST(SUM(IIF(Age BETWEEN 13 AND 18, 1, 0)) AS REAL) * 100 / COUNT(Id) FROM users",
-    "gold_schema": [
-      "codebase_community.users"
-    ]
-  },
-  {
     "question_id": 685,
     "db_id": "codebase_community",
     "question": "Identify the total views on the post 'Computer Game Datasets'. Name the user who posted it last time.",
@@ -6742,30 +4951,12 @@
     ]
   },
   {
-    "question_id": 686,
-    "db_id": "codebase_community",
-    "question": "Identify the total number of posts with views above average.",
-    "SQL": "SELECT Id FROM posts WHERE ViewCount > ( SELECT AVG(ViewCount) FROM posts )",
-    "gold_schema": [
-      "codebase_community.posts"
-    ]
-  },
-  {
     "question_id": 687,
     "db_id": "codebase_community",
     "question": "How many comments were added to the post with the highest score?",
     "SQL": "SELECT COUNT(T2.Id) FROM posts AS T1 INNER JOIN comments AS T2 ON T1.Id = T2.PostId GROUP BY T1.Id ORDER BY SUM(T1.Score) DESC LIMIT 1",
     "gold_schema": [
       "codebase_community.comments",
-      "codebase_community.posts"
-    ]
-  },
-  {
-    "question_id": 688,
-    "db_id": "codebase_community",
-    "question": "Identify the number of posts that have been viewed over 35000 times but have received no comments from other users.",
-    "SQL": "SELECT COUNT(Id) FROM posts WHERE ViewCount > 35000 AND CommentCount = 0",
-    "gold_schema": [
       "codebase_community.posts"
     ]
   },
@@ -6786,15 +4977,6 @@
     "SQL": "SELECT T1.Name FROM badges AS T1 INNER JOIN users AS T2 ON T1.UserId = T2.Id WHERE T2.DisplayName = 'Emmett' ORDER BY T1.Date DESC LIMIT 1",
     "gold_schema": [
       "codebase_community.badges",
-      "codebase_community.users"
-    ]
-  },
-  {
-    "question_id": 691,
-    "db_id": "codebase_community",
-    "question": "Identify the number of adult users who have cast over 5000 upvotes.",
-    "SQL": "SELECT COUNT(Id) FROM users WHERE Age BETWEEN 19 AND 65 AND UpVotes > 5000",
-    "gold_schema": [
       "codebase_community.users"
     ]
   },
@@ -6831,60 +5013,6 @@
     ]
   },
   {
-    "question_id": 695,
-    "db_id": "codebase_community",
-    "question": "How many users were awarded with 'Citizen Patrol' badge?",
-    "SQL": "SELECT COUNT(id) FROM badges WHERE `Name` = 'Citizen Patrol'",
-    "gold_schema": [
-      "codebase_community.badges"
-    ]
-  },
-  {
-    "question_id": 696,
-    "db_id": "codebase_community",
-    "question": "Count the number of posts with a tag specified as 'careers'.",
-    "SQL": "SELECT COUNT(Id) FROM tags WHERE TagName = 'careers'",
-    "gold_schema": [
-      "codebase_community.tags"
-    ]
-  },
-  {
-    "question_id": 697,
-    "db_id": "codebase_community",
-    "question": "What is the reputation and view count of the user, who is known by his or her display name 'Jarrod Dixon'?",
-    "SQL": "SELECT Reputation, Views FROM users WHERE DisplayName = 'Jarrod Dixon'",
-    "gold_schema": [
-      "codebase_community.users"
-    ]
-  },
-  {
-    "question_id": 698,
-    "db_id": "codebase_community",
-    "question": "How many comments and answers were left by the users on the post with the title 'Clustering 1D data'?",
-    "SQL": "SELECT CommentCount, AnswerCount FROM posts WHERE Title = 'Clustering 1D data'",
-    "gold_schema": [
-      "codebase_community.posts"
-    ]
-  },
-  {
-    "question_id": 699,
-    "db_id": "codebase_community",
-    "question": "When did the user known as 'IrishStat' create his or her account?",
-    "SQL": "SELECT CreationDate FROM users WHERE DisplayName = 'IrishStat'",
-    "gold_schema": [
-      "codebase_community.users"
-    ]
-  },
-  {
-    "question_id": 700,
-    "db_id": "codebase_community",
-    "question": "Identify the number of posts that offer a bounty amount over 30.",
-    "SQL": "SELECT COUNT(id) FROM votes WHERE BountyAmount >= 30",
-    "gold_schema": [
-      "codebase_community.votes"
-    ]
-  },
-  {
     "question_id": 701,
     "db_id": "codebase_community",
     "question": "Among all the posts posted by the most influential user, identify the percentage with a score above 50.",
@@ -6892,33 +5020,6 @@
     "gold_schema": [
       "codebase_community.users",
       "codebase_community.posts"
-    ]
-  },
-  {
-    "question_id": 702,
-    "db_id": "codebase_community",
-    "question": "How many posts have a score less than 20?",
-    "SQL": "SELECT COUNT(id) FROM posts WHERE Score < 20",
-    "gold_schema": [
-      "codebase_community.posts"
-    ]
-  },
-  {
-    "question_id": 703,
-    "db_id": "codebase_community",
-    "question": "Among the tags with tag ID below 15, how many of them have 20 count of posts and below?",
-    "SQL": "SELECT COUNT(id) FROM tags WHERE Count <= 20 AND Id < 15",
-    "gold_schema": [
-      "codebase_community.tags"
-    ]
-  },
-  {
-    "question_id": 704,
-    "db_id": "codebase_community",
-    "question": "What is the excerpt post ID and wiki post ID of the tag named sample?",
-    "SQL": "SELECT ExcerptPostId, WikiPostId FROM tags WHERE TagName = 'sample'",
-    "gold_schema": [
-      "codebase_community.tags"
     ]
   },
   {
@@ -7334,33 +5435,6 @@
     "gold_schema": [
       "superhero.superhero",
       "superhero.publisher"
-    ]
-  },
-  {
-    "question_id": 745,
-    "db_id": "superhero",
-    "question": "Give the publisher ID of Star Trek.",
-    "SQL": "SELECT id FROM publisher WHERE publisher_name = 'Star Trek'",
-    "gold_schema": [
-      "superhero.publisher"
-    ]
-  },
-  {
-    "question_id": 746,
-    "db_id": "superhero",
-    "question": "Calculate the average attribute value of all superheroes.",
-    "SQL": "SELECT AVG(attribute_value) FROM hero_attribute",
-    "gold_schema": [
-      "superhero.hero_attribute"
-    ]
-  },
-  {
-    "question_id": 747,
-    "db_id": "superhero",
-    "question": "What is the total number of superheroes without full name?",
-    "SQL": "SELECT COUNT(id) FROM superhero WHERE full_name IS NULL",
-    "gold_schema": [
-      "superhero.superhero"
     ]
   },
   {
@@ -7798,24 +5872,6 @@
     ]
   },
   {
-    "question_id": 790,
-    "db_id": "superhero",
-    "question": "Calculate the difference between Emil Blonsky's weight and Charles Chandler's weight.",
-    "SQL": "SELECT ( SELECT weight_kg FROM superhero WHERE full_name LIKE 'Emil Blonsky' ) - ( SELECT weight_kg FROM superhero WHERE full_name LIKE 'Charles Chandler' ) AS CALCULATE",
-    "gold_schema": [
-      "superhero.superhero"
-    ]
-  },
-  {
-    "question_id": 791,
-    "db_id": "superhero",
-    "question": "Calculate the average height for each superhero.",
-    "SQL": "SELECT CAST(SUM(height_cm) AS REAL) / COUNT(id) FROM superhero",
-    "gold_schema": [
-      "superhero.superhero"
-    ]
-  },
-  {
     "question_id": 792,
     "db_id": "superhero",
     "question": "What is Abomination's superpower?",
@@ -7916,42 +5972,6 @@
     "SQL": "SELECT CAST(COUNT(CASE WHEN T2.gender = 'Male' THEN T1.id ELSE NULL END) AS REAL) / COUNT(CASE WHEN T2.gender = 'Female' THEN T1.id ELSE NULL END) FROM superhero AS T1 INNER JOIN gender AS T2 ON T1.gender_id = T2.id",
     "gold_schema": [
       "superhero.gender",
-      "superhero.superhero"
-    ]
-  },
-  {
-    "question_id": 802,
-    "db_id": "superhero",
-    "question": "Who is the tallest superhero?",
-    "SQL": "SELECT superhero_name FROM superhero ORDER BY height_cm DESC LIMIT 1",
-    "gold_schema": [
-      "superhero.superhero"
-    ]
-  },
-  {
-    "question_id": 803,
-    "db_id": "superhero",
-    "question": "What is the power ID of cryokinesis?",
-    "SQL": "SELECT id FROM superpower WHERE power_name = 'Cryokinesis'",
-    "gold_schema": [
-      "superhero.superpower"
-    ]
-  },
-  {
-    "question_id": 804,
-    "db_id": "superhero",
-    "question": "Provide the name of superhero with superhero ID 294.",
-    "SQL": "SELECT superhero_name FROM superhero WHERE id = 294",
-    "gold_schema": [
-      "superhero.superhero"
-    ]
-  },
-  {
-    "question_id": 805,
-    "db_id": "superhero",
-    "question": "List the full names of superheroes with missing weight.",
-    "SQL": "SELECT DISTINCT full_name FROM superhero WHERE full_name IS NOT NULL AND (weight_kg IS NULL OR weight_kg = 0)",
-    "gold_schema": [
       "superhero.superhero"
     ]
   },
@@ -8235,24 +6255,6 @@
     ]
   },
   {
-    "question_id": 832,
-    "db_id": "superhero",
-    "question": "Name the tallest superhero.",
-    "SQL": "SELECT superhero_name FROM superhero ORDER BY height_cm DESC LIMIT 1",
-    "gold_schema": [
-      "superhero.superhero"
-    ]
-  },
-  {
-    "question_id": 833,
-    "db_id": "superhero",
-    "question": "Name the superhero, otherwise known as Charles Chandler.",
-    "SQL": "SELECT superhero_name FROM superhero WHERE full_name = 'Charles Chandler'",
-    "gold_schema": [
-      "superhero.superhero"
-    ]
-  },
-  {
     "question_id": 834,
     "db_id": "superhero",
     "question": "Among all superheroes created by George Lucas, identify the percentage of female superheroes.",
@@ -8272,33 +6274,6 @@
       "superhero.superhero",
       "superhero.alignment",
       "superhero.publisher"
-    ]
-  },
-  {
-    "question_id": 836,
-    "db_id": "superhero",
-    "question": "What is the total number of superheroes that have John as their first name?",
-    "SQL": "SELECT COUNT(id) FROM superhero WHERE full_name LIKE 'John%'",
-    "gold_schema": [
-      "superhero.superhero"
-    ]
-  },
-  {
-    "question_id": 837,
-    "db_id": "superhero",
-    "question": "Give the hero ID of superhero with the lowest attribute value.",
-    "SQL": "SELECT hero_id FROM hero_attribute WHERE attribute_value = ( SELECT MIN(attribute_value) FROM hero_attribute )",
-    "gold_schema": [
-      "superhero.hero_attribute"
-    ]
-  },
-  {
-    "question_id": 838,
-    "db_id": "superhero",
-    "question": "Provide the full name of the superhero named Alien.",
-    "SQL": "SELECT full_name FROM superhero WHERE superhero_name = 'Alien'",
-    "gold_schema": [
-      "superhero.superhero"
     ]
   },
   {
@@ -8735,60 +6710,6 @@
     ]
   },
   {
-    "question_id": 882,
-    "db_id": "formula_1",
-    "question": "Which year was the first Singapore Grand Prix?",
-    "SQL": "SELECT year FROM races WHERE name = 'Singapore Grand Prix' ORDER BY year ASC LIMIT 1",
-    "gold_schema": [
-      "formula_1.races"
-    ]
-  },
-  {
-    "question_id": 883,
-    "db_id": "formula_1",
-    "question": "How many races were there in 2005? Name all the races in descending order.",
-    "SQL": "SELECT name FROM races WHERE year = 2005 ORDER BY name DESC",
-    "gold_schema": [
-      "formula_1.races"
-    ]
-  },
-  {
-    "question_id": 884,
-    "db_id": "formula_1",
-    "question": "Name the first race recorded. What are the other races that happened within the same month and year of that race.",
-    "SQL": "SELECT name FROM races WHERE STRFTIME('%Y', date) = ( SELECT STRFTIME('%Y', date) FROM races ORDER BY date ASC LIMIT 1 ) AND STRFTIME('%m', date) = ( SELECT STRFTIME('%m', date) FROM races ORDER BY date ASC LIMIT 1 )",
-    "gold_schema": [
-      "formula_1.races"
-    ]
-  },
-  {
-    "question_id": 885,
-    "db_id": "formula_1",
-    "question": "State the name and date of the last round of race in year 1999.",
-    "SQL": "SELECT name, date FROM races WHERE year = 1999 ORDER BY round DESC LIMIT 1",
-    "gold_schema": [
-      "formula_1.races"
-    ]
-  },
-  {
-    "question_id": 886,
-    "db_id": "formula_1",
-    "question": "Which year has the most number of races?",
-    "SQL": "SELECT year FROM races GROUP BY year ORDER BY COUNT(round) DESC LIMIT 1",
-    "gold_schema": [
-      "formula_1.races"
-    ]
-  },
-  {
-    "question_id": 887,
-    "db_id": "formula_1",
-    "question": "Name the races in year 2017 that are not hosted in year 2000.",
-    "SQL": "SELECT name FROM races WHERE year = 2017 AND name NOT IN ( SELECT name FROM races WHERE year = 2000 )",
-    "gold_schema": [
-      "formula_1.races"
-    ]
-  },
-  {
     "question_id": 888,
     "db_id": "formula_1",
     "question": "In which country was the first European Grand Prix hosted? Name the circuit and location.",
@@ -8892,15 +6813,6 @@
     "gold_schema": [
       "formula_1.drivers",
       "formula_1.driverstandings"
-    ]
-  },
-  {
-    "question_id": 898,
-    "db_id": "formula_1",
-    "question": "How old is the youngest Japanese driver? What is his name?",
-    "SQL": "SELECT STRFTIME('%Y', CURRENT_TIMESTAMP) - STRFTIME('%Y', dob), forename , surname FROM drivers WHERE nationality = 'Japanese' ORDER BY dob DESC LIMIT 1",
-    "gold_schema": [
-      "formula_1.drivers"
     ]
   },
   {
@@ -9018,87 +6930,6 @@
     "gold_schema": [
       "formula_1.races",
       "formula_1.circuits"
-    ]
-  },
-  {
-    "question_id": 910,
-    "db_id": "formula_1",
-    "question": "What's the location coordinates of Silverstone Circuit?",
-    "SQL": "SELECT lat, lng FROM circuits WHERE name = 'Silverstone Circuit'",
-    "gold_schema": [
-      "formula_1.circuits"
-    ]
-  },
-  {
-    "question_id": 911,
-    "db_id": "formula_1",
-    "question": "Which of these circuits is located at a higher latitude, Silverstone Circuit, Hockenheimring or Hungaroring?",
-    "SQL": "SELECT name FROM circuits WHERE name IN ('Silverstone Circuit', 'Hockenheimring', 'Hungaroring') ORDER BY lat DESC LIMIT 1",
-    "gold_schema": [
-      "formula_1.circuits"
-    ]
-  },
-  {
-    "question_id": 912,
-    "db_id": "formula_1",
-    "question": "What's the reference name of Marina Bay Street Circuit?",
-    "SQL": "SELECT circuitRef FROM circuits WHERE name = 'Marina Bay Street Circuit'",
-    "gold_schema": [
-      "formula_1.circuits"
-    ]
-  },
-  {
-    "question_id": 913,
-    "db_id": "formula_1",
-    "question": "In which country can I find the circuit with the highest altitude?",
-    "SQL": "SELECT country FROM circuits ORDER BY alt DESC LIMIT 1",
-    "gold_schema": [
-      "formula_1.circuits"
-    ]
-  },
-  {
-    "question_id": 914,
-    "db_id": "formula_1",
-    "question": "How many drivers don't have a code?",
-    "SQL": "SELECT COUNT(driverId) - COUNT(CASE WHEN code IS NOT NULL THEN code END) FROM drivers",
-    "gold_schema": [
-      "formula_1.drivers"
-    ]
-  },
-  {
-    "question_id": 915,
-    "db_id": "formula_1",
-    "question": "Which country is the oldest driver from?",
-    "SQL": "SELECT nationality FROM drivers WHERE dob IS NOT NULL ORDER BY dob ASC LIMIT 1",
-    "gold_schema": [
-      "formula_1.drivers"
-    ]
-  },
-  {
-    "question_id": 916,
-    "db_id": "formula_1",
-    "question": "Please list the surnames of all the Italian drivers.",
-    "SQL": "SELECT surname FROM drivers WHERE nationality = 'Italian'",
-    "gold_schema": [
-      "formula_1.drivers"
-    ]
-  },
-  {
-    "question_id": 917,
-    "db_id": "formula_1",
-    "question": "Which website should I go to if I want to know more about Anthony Davidson?",
-    "SQL": "SELECT url FROM drivers WHERE forename = 'Anthony' AND surname = 'Davidson'",
-    "gold_schema": [
-      "formula_1.drivers"
-    ]
-  },
-  {
-    "question_id": 918,
-    "db_id": "formula_1",
-    "question": "What's Lewis Hamilton's reference name?",
-    "SQL": "SELECT driverRef FROM drivers WHERE forename = 'Lewis' AND surname = 'Hamilton'",
-    "gold_schema": [
-      "formula_1.drivers"
     ]
   },
   {
@@ -9371,33 +7202,6 @@
     ]
   },
   {
-    "question_id": 945,
-    "db_id": "formula_1",
-    "question": "How many circuits are there in Melbourne, Australia?",
-    "SQL": "SELECT COUNT(circuitId) FROM circuits WHERE location = 'Melbourne' AND country = 'Australia'",
-    "gold_schema": [
-      "formula_1.circuits"
-    ]
-  },
-  {
-    "question_id": 946,
-    "db_id": "formula_1",
-    "question": "Please list the location coordinates of the US circuits.",
-    "SQL": "SELECT lat, lng FROM circuits WHERE country = 'USA'",
-    "gold_schema": [
-      "formula_1.circuits"
-    ]
-  },
-  {
-    "question_id": 947,
-    "db_id": "formula_1",
-    "question": "How many British drivers were born after 1980?",
-    "SQL": "SELECT COUNT(driverId) FROM drivers WHERE nationality = 'British' AND STRFTIME('%Y', dob) > '1980'",
-    "gold_schema": [
-      "formula_1.drivers"
-    ]
-  },
-  {
     "question_id": 948,
     "db_id": "formula_1",
     "question": "What are the average points of British constructors?",
@@ -9560,75 +7364,12 @@
     ]
   },
   {
-    "question_id": 964,
-    "db_id": "formula_1",
-    "question": "List out the code for drivers who have nationality in America.",
-    "SQL": "SELECT code FROM drivers WHERE Nationality = 'American'",
-    "gold_schema": [
-      "formula_1.drivers"
-    ]
-  },
-  {
-    "question_id": 965,
-    "db_id": "formula_1",
-    "question": "List out the Id number of races which were hold in 2009.",
-    "SQL": "SELECT raceId FROM races WHERE year = 2009",
-    "gold_schema": [
-      "formula_1.races"
-    ]
-  },
-  {
-    "question_id": 966,
-    "db_id": "formula_1",
-    "question": "How many driver participated in race ID number 18?",
-    "SQL": "SELECT COUNT(driverId) FROM driverStandings WHERE raceId = 18",
-    "gold_schema": [
-      "formula_1.driverstandings"
-    ]
-  },
-  {
-    "question_id": 967,
-    "db_id": "formula_1",
-    "question": "State code numbers of top 3 yougest drivers. How many Netherlandic drivers among them?",
-    "SQL": "SELECT COUNT(*) FROM ( SELECT T1.nationality FROM drivers AS T1 ORDER BY JULIANDAY(T1.dob) DESC LIMIT 3) AS T3 WHERE T3.nationality = 'Dutch'",
-    "gold_schema": [
-      "formula_1.drivers"
-    ]
-  },
-  {
-    "question_id": 968,
-    "db_id": "formula_1",
-    "question": "What is reference name of Robert Kubica?",
-    "SQL": "SELECT driverRef FROM drivers WHERE forename = 'Robert' AND surname = 'Kubica'",
-    "gold_schema": [
-      "formula_1.drivers"
-    ]
-  },
-  {
-    "question_id": 969,
-    "db_id": "formula_1",
-    "question": "How many Australian drivers who were born in 1980?",
-    "SQL": "SELECT COUNT(driverId) FROM drivers WHERE nationality = 'Australian' AND STRFTIME('%Y', dob) = '1980'",
-    "gold_schema": [
-      "formula_1.drivers"
-    ]
-  },
-  {
     "question_id": 970,
     "db_id": "formula_1",
     "question": "List out top 3 German drivers who were born from 1980-1990 and have the earliest lap time.",
     "SQL": "SELECT T2.driverId FROM pitStops AS T1 INNER JOIN drivers AS T2 on T1.driverId = T2.driverId WHERE T2.nationality = 'German' AND STRFTIME('%Y', T2.dob) BETWEEN '1980' AND '1990' ORDER BY T1.time LIMIT 3",
     "gold_schema": [
       "formula_1.pitstops",
-      "formula_1.drivers"
-    ]
-  },
-  {
-    "question_id": 971,
-    "db_id": "formula_1",
-    "question": "Please state the reference name of the oldest German driver.",
-    "SQL": "SELECT driverRef FROM drivers WHERE nationality = 'German' ORDER BY JULIANDAY(dob) ASC LIMIT 1",
-    "gold_schema": [
       "formula_1.drivers"
     ]
   },
@@ -9670,42 +7411,6 @@
     "gold_schema": [
       "formula_1.laptimes",
       "formula_1.races"
-    ]
-  },
-  {
-    "question_id": 976,
-    "db_id": "formula_1",
-    "question": "List the driver's ID of the top five driver, by descending order, the fastest time during the first lap of the race.",
-    "SQL": "SELECT driverId FROM lapTimes WHERE lap = 1 ORDER BY time LIMIT 5",
-    "gold_schema": [
-      "formula_1.laptimes"
-    ]
-  },
-  {
-    "question_id": 977,
-    "db_id": "formula_1",
-    "question": "From race no. 50 to 100, how many finishers have been disqualified?",
-    "SQL": "SELECT SUM(IIF(time IS NOT NULL, 1, 0)) FROM results WHERE statusId = 2 AND raceID < 100 AND raceId > 50",
-    "gold_schema": [
-      "formula_1.results"
-    ]
-  },
-  {
-    "question_id": 978,
-    "db_id": "formula_1",
-    "question": "How many times the circuits were held in Austria? Please give their location and coordinates.",
-    "SQL": "SELECT DISTINCT location, lat, lng FROM circuits WHERE country = 'Austria'",
-    "gold_schema": [
-      "formula_1.circuits"
-    ]
-  },
-  {
-    "question_id": 979,
-    "db_id": "formula_1",
-    "question": "What race number has the most finishers?",
-    "SQL": "SELECT raceId FROM results GROUP BY raceId ORDER BY COUNT(time IS NOT NULL) DESC LIMIT 1",
-    "gold_schema": [
-      "formula_1.results"
     ]
   },
   {
@@ -9822,33 +7527,6 @@
     ]
   },
   {
-    "question_id": 991,
-    "db_id": "formula_1",
-    "question": "What is the full name and date of birth of Austrian drivers born between 1981 and 1991?",
-    "SQL": "SELECT forename, surname, dob FROM drivers WHERE nationality = 'Austrian' AND STRFTIME('%Y', dob) BETWEEN '1981' AND '1991'",
-    "gold_schema": [
-      "formula_1.drivers"
-    ]
-  },
-  {
-    "question_id": 992,
-    "db_id": "formula_1",
-    "question": "Find the full name, Wiki Pedia page link, and date of birth of German drivers born between 1971 and 1985. List it in descending order of date of birth.",
-    "SQL": "SELECT forename, surname, url, dob FROM drivers WHERE nationality = 'German' AND STRFTIME('%Y', dob) BETWEEN '1971' AND '1985' ORDER BY dob DESC",
-    "gold_schema": [
-      "formula_1.drivers"
-    ]
-  },
-  {
-    "question_id": 993,
-    "db_id": "formula_1",
-    "question": "In which location does the Hungaroring circuit located? Also, find the country and coordinates of this circuit?",
-    "SQL": "SELECT country, lat, lng FROM circuits WHERE name = 'Hungaroring'",
-    "gold_schema": [
-      "formula_1.circuits"
-    ]
-  },
-  {
     "question_id": 994,
     "db_id": "formula_1",
     "question": "Which constructor scored most points from Monaco Grand Prix between 1980 and 2010? List the score, name and nationality of this team.",
@@ -9867,33 +7545,6 @@
     "gold_schema": [
       "formula_1.drivers",
       "formula_1.races",
-      "formula_1.driverstandings"
-    ]
-  },
-  {
-    "question_id": 996,
-    "db_id": "formula_1",
-    "question": "What is the annual average number of races held during the first 10 years of the 21st century?",
-    "SQL": "SELECT CAST(SUM(CASE WHEN year BETWEEN 2000 AND 2010 THEN 1 ELSE 0 END) AS REAL) / 10 FROM races WHERE date BETWEEN '2000-01-01' AND '2010-12-31'",
-    "gold_schema": [
-      "formula_1.races"
-    ]
-  },
-  {
-    "question_id": 997,
-    "db_id": "formula_1",
-    "question": "Which citizenship do the vast majority of the drivers hold?",
-    "SQL": "SELECT nationality FROM drivers GROUP BY nationality ORDER BY COUNT(driverId) DESC LIMIT 1",
-    "gold_schema": [
-      "formula_1.drivers"
-    ]
-  },
-  {
-    "question_id": 998,
-    "db_id": "formula_1",
-    "question": "In terms of number of points acquired, how many victories did the driver who ranked 91st acquired?",
-    "SQL": "SELECT SUM(CASE WHEN points = 91 THEN wins ELSE 0 END) FROM driverStandings",
-    "gold_schema": [
       "formula_1.driverstandings"
     ]
   },
@@ -9959,24 +7610,6 @@
     "gold_schema": [
       "formula_1.drivers",
       "formula_1.driverstandings"
-    ]
-  },
-  {
-    "question_id": 1005,
-    "db_id": "formula_1",
-    "question": "What was the longest time a driver had ever spent at a pit stop?",
-    "SQL": "SELECT duration FROM pitStops ORDER BY duration DESC LIMIT 1",
-    "gold_schema": [
-      "formula_1.pitstops"
-    ]
-  },
-  {
-    "question_id": 1006,
-    "db_id": "formula_1",
-    "question": "Among all the lap records set on various circuits, what is the time for the fastest one?",
-    "SQL": "SELECT time FROM lapTimes ORDER BY (CASE WHEN INSTR(time, ':') <> INSTR(SUBSTR(time, INSTR(time, ':') + 1), ':') + INSTR(time, ':') THEN CAST(SUBSTR(time, 1, INSTR(time, ':') - 1) AS REAL) * 3600 ELSE 0 END) + (CAST(SUBSTR(time, INSTR(time, ':') - 2 * (INSTR(time, ':') = INSTR(SUBSTR(time, INSTR(time, ':') + 1), ':') + INSTR(time, ':')), INSTR(time, ':') - 1) AS REAL) * 60) + (CAST(SUBSTR(time, INSTR(time, ':') + 1, INSTR(time, '.') - INSTR(time, ':') - 1) AS REAL)) + (CAST(SUBSTR(time, INSTR(time, '.') + 1) AS REAL) / 1000) ASC LIMIT 1",
-    "gold_schema": [
-      "formula_1.laptimes"
     ]
   },
   {
@@ -10118,51 +7751,6 @@
     ]
   },
   {
-    "question_id": 1020,
-    "db_id": "european_football_2",
-    "question": "Which player has the highest overall rating? Indicate the player's api id.",
-    "SQL": "SELECT player_api_id FROM Player_Attributes ORDER BY overall_rating DESC LIMIT 1",
-    "gold_schema": [
-      "european_football_2.player_attributes"
-    ]
-  },
-  {
-    "question_id": 1021,
-    "db_id": "european_football_2",
-    "question": "What is the height of the tallest player? Indicate his name.",
-    "SQL": "SELECT player_name FROM Player ORDER BY height DESC LIMIT 1",
-    "gold_schema": [
-      "european_football_2.player"
-    ]
-  },
-  {
-    "question_id": 1022,
-    "db_id": "european_football_2",
-    "question": "What is the preferred foot when attacking of the player with the lowest potential?",
-    "SQL": "SELECT preferred_foot FROM Player_Attributes WHERE potential IS NOT NULL ORDER BY potential ASC LIMIT 1",
-    "gold_schema": [
-      "european_football_2.player_attributes"
-    ]
-  },
-  {
-    "question_id": 1023,
-    "db_id": "european_football_2",
-    "question": "Among the players with an overall rating between 60 to 65, how many players whose going to be in all of your attack moves instead of defensing?",
-    "SQL": "SELECT COUNT(id) FROM Player_Attributes WHERE overall_rating BETWEEN 60 AND 65 AND defensive_work_rate = 'low'",
-    "gold_schema": [
-      "european_football_2.player_attributes"
-    ]
-  },
-  {
-    "question_id": 1024,
-    "db_id": "european_football_2",
-    "question": "Who are the top 5 players who perform better in crossing actions? Indicate their player id.",
-    "SQL": "SELECT id FROM Player_Attributes ORDER BY crossing DESC LIMIT 5",
-    "gold_schema": [
-      "european_football_2.player_attributes"
-    ]
-  },
-  {
     "question_id": 1025,
     "db_id": "european_football_2",
     "question": "Which league had the most goals in the 2016 season?",
@@ -10244,33 +7832,6 @@
     ]
   },
   {
-    "question_id": 1033,
-    "db_id": "european_football_2",
-    "question": "What is the average height of players born between 1990 and 1995?",
-    "SQL": "SELECT SUM(height) / COUNT(id) FROM Player WHERE SUBSTR(birthday, 1, 4) BETWEEN '1990' AND '1995'",
-    "gold_schema": [
-      "european_football_2.player"
-    ]
-  },
-  {
-    "question_id": 1034,
-    "db_id": "european_football_2",
-    "question": "List the players' api id who had the highest above average overall ratings in 2010.",
-    "SQL": "SELECT player_api_id FROM Player_Attributes WHERE SUBSTR(`date`, 1, 4) = '2010' ORDER BY overall_rating DESC LIMIT 1",
-    "gold_schema": [
-      "european_football_2.player_attributes"
-    ]
-  },
-  {
-    "question_id": 1035,
-    "db_id": "european_football_2",
-    "question": "Give the team_fifa_api_id of teams with more than 50 but less than 60 build-up play speed.",
-    "SQL": "SELECT DISTINCT team_fifa_api_id FROM Team_Attributes WHERE buildUpPlaySpeed > 50 AND buildUpPlaySpeed < 60",
-    "gold_schema": [
-      "european_football_2.team_attributes"
-    ]
-  },
-  {
     "question_id": 1036,
     "db_id": "european_football_2",
     "question": "List the long name of teams with above-average build-up play passing in 2012.",
@@ -10338,24 +7899,6 @@
     "gold_schema": [
       "european_football_2.league",
       "european_football_2.match"
-    ]
-  },
-  {
-    "question_id": 1043,
-    "db_id": "european_football_2",
-    "question": "What is the short name of the football team Queens Park Rangers?",
-    "SQL": "SELECT team_short_name FROM Team WHERE team_long_name = 'Queens Park Rangers'",
-    "gold_schema": [
-      "european_football_2.team"
-    ]
-  },
-  {
-    "question_id": 1044,
-    "db_id": "european_football_2",
-    "question": "List the football players with a birthyear of 1970 and a birthmonth of October.",
-    "SQL": "SELECT player_name FROM Player WHERE SUBSTR(birthday, 1, 7) = '1970-10'",
-    "gold_schema": [
-      "european_football_2.player"
     ]
   },
   {
@@ -10499,33 +8042,6 @@
     ]
   },
   {
-    "question_id": 1059,
-    "db_id": "european_football_2",
-    "question": "Please list player names which are higher than 180.",
-    "SQL": "SELECT player_name FROM Player WHERE height > 180",
-    "gold_schema": [
-      "european_football_2.player"
-    ]
-  },
-  {
-    "question_id": 1060,
-    "db_id": "european_football_2",
-    "question": "How many players were born after 1990?",
-    "SQL": "SELECT COUNT(id) FROM Player WHERE STRFTIME('%Y', birthday) > '1990'",
-    "gold_schema": [
-      "european_football_2.player"
-    ]
-  },
-  {
-    "question_id": 1061,
-    "db_id": "european_football_2",
-    "question": "How many players whose first names are Adam and weigh more than 170?",
-    "SQL": "SELECT COUNT(id) FROM Player WHERE weight > 170 AND player_name LIKE 'Adam%'",
-    "gold_schema": [
-      "european_football_2.player"
-    ]
-  },
-  {
     "question_id": 1062,
     "db_id": "european_football_2",
     "question": "Which players had an overall rating of over 80 from 2008 to 2010? Please list player names.",
@@ -10596,15 +8112,6 @@
     ]
   },
   {
-    "question_id": 1069,
-    "db_id": "european_football_2",
-    "question": "Which football player has the shortest height?",
-    "SQL": "SELECT player_name FROM player ORDER BY height ASC LIMIT 1",
-    "gold_schema": [
-      "european_football_2.player"
-    ]
-  },
-  {
     "question_id": 1070,
     "db_id": "european_football_2",
     "question": "Which country is the league Italy Serie A from?",
@@ -10671,42 +8178,6 @@
     "SQL": "SELECT CAST(SUM(CASE WHEN t1.player_name = 'Abdou Diallo' THEN t2.ball_control ELSE 0 END) AS REAL) / COUNT(CASE WHEN t1.player_name = 'Abdou Diallo' THEN t2.id ELSE NULL END) - CAST(SUM(CASE WHEN t1.player_name = 'Aaron Appindangoye' THEN t2.ball_control ELSE 0 END) AS REAL) / COUNT(CASE WHEN t1.player_name = 'Aaron Appindangoye' THEN t2.id ELSE NULL END) FROM Player AS t1 INNER JOIN Player_Attributes AS t2 ON t1.player_api_id = t2.player_api_id",
     "gold_schema": [
       "european_football_2.player",
-      "european_football_2.player_attributes"
-    ]
-  },
-  {
-    "question_id": 1077,
-    "db_id": "european_football_2",
-    "question": "What's the long name for the team GEN?",
-    "SQL": "SELECT team_long_name FROM Team WHERE team_short_name = 'GEN'",
-    "gold_schema": [
-      "european_football_2.team"
-    ]
-  },
-  {
-    "question_id": 1078,
-    "db_id": "european_football_2",
-    "question": "Which player is older, Aaron Lennon or Abdelaziz Barrada?",
-    "SQL": "SELECT player_name FROM Player WHERE player_name IN ('Aaron Lennon', 'Abdelaziz Barrada') ORDER BY birthday ASC LIMIT 1",
-    "gold_schema": [
-      "european_football_2.player"
-    ]
-  },
-  {
-    "question_id": 1079,
-    "db_id": "european_football_2",
-    "question": "Which player is the tallest?",
-    "SQL": "SELECT player_name FROM Player ORDER BY height DESC LIMIT 1",
-    "gold_schema": [
-      "european_football_2.player"
-    ]
-  },
-  {
-    "question_id": 1080,
-    "db_id": "european_football_2",
-    "question": "Among the players whose preferred foot was the left foot when attacking, how many of them would remain in his position when the team attacked?",
-    "SQL": "SELECT COUNT(player_api_id) FROM Player_Attributes WHERE preferred_foot = 'left' AND attacking_work_rate = 'low'",
-    "gold_schema": [
       "european_football_2.player_attributes"
     ]
   },
@@ -11061,33 +8532,6 @@
     ]
   },
   {
-    "question_id": 1116,
-    "db_id": "european_football_2",
-    "question": "List down 5 tallest players' name.",
-    "SQL": "SELECT player_name FROM Player ORDER BY height DESC LIMIT 5",
-    "gold_schema": [
-      "european_football_2.player"
-    ]
-  },
-  {
-    "question_id": 1117,
-    "db_id": "european_football_2",
-    "question": "What are the player api id of 10 heaviest players?",
-    "SQL": "SELECT player_api_id FROM Player ORDER BY weight DESC LIMIT 10",
-    "gold_schema": [
-      "european_football_2.player"
-    ]
-  },
-  {
-    "question_id": 1118,
-    "db_id": "european_football_2",
-    "question": "List down the name of players who are 35 years old and above.",
-    "SQL": "SELECT player_name FROM Player WHERE CAST((JULIANDAY('now') - JULIANDAY(birthday)) AS REAL) / 365 >= 35",
-    "gold_schema": [
-      "european_football_2.player"
-    ]
-  },
-  {
     "question_id": 1119,
     "db_id": "european_football_2",
     "question": "How many home team goal have been scored by Aaron Lennon?",
@@ -11223,60 +8667,6 @@
     ]
   },
   {
-    "question_id": 1132,
-    "db_id": "european_football_2",
-    "question": "Please provide the names of top three football players who are over 180 cm tall in alphabetical order.",
-    "SQL": "SELECT player_name FROM Player WHERE height > 180 ORDER BY player_name LIMIT 3",
-    "gold_schema": [
-      "european_football_2.player"
-    ]
-  },
-  {
-    "question_id": 1133,
-    "db_id": "european_football_2",
-    "question": "How many football players born after the 1990s have the first name \"Aaron\"?",
-    "SQL": "SELECT COUNT(id) FROM Player WHERE birthday > '1990' AND player_name LIKE 'Aaron%'",
-    "gold_schema": [
-      "european_football_2.player"
-    ]
-  },
-  {
-    "question_id": 1134,
-    "db_id": "european_football_2",
-    "question": "What is the difference between players 6 and 23's jumping scores?",
-    "SQL": "SELECT SUM(CASE WHEN t1.id = 6 THEN t1.jumping ELSE 0 END) - SUM(CASE WHEN t1.id = 23 THEN t1.jumping ELSE 0 END) FROM Player_Attributes AS t1",
-    "gold_schema": [
-      "european_football_2.player_attributes"
-    ]
-  },
-  {
-    "question_id": 1135,
-    "db_id": "european_football_2",
-    "question": "Please provide top three football players' IDs who are among the lowest potential players and prefer to use the right foot when attacking.",
-    "SQL": "SELECT id FROM Player_Attributes WHERE preferred_foot = 'right' ORDER BY potential DESC LIMIT 3",
-    "gold_schema": [
-      "european_football_2.player_attributes"
-    ]
-  },
-  {
-    "question_id": 1136,
-    "db_id": "european_football_2",
-    "question": "How many players had the highest potential score for crossing that preferred to use their left foots while attacking?",
-    "SQL": "SELECT COUNT(t1.id) FROM Player_Attributes AS t1 WHERE t1.preferred_foot = 'left' AND t1.crossing = ( SELECT MAX(crossing) FROM Player_Attributes)",
-    "gold_schema": [
-      "european_football_2.player_attributes"
-    ]
-  },
-  {
-    "question_id": 1137,
-    "db_id": "european_football_2",
-    "question": "What percentage of players have a strength and stamina score of more than 80?",
-    "SQL": "SELECT CAST(COUNT(CASE WHEN strength > 80 AND stamina > 80 THEN id ELSE NULL END) AS REAL) * 100 / COUNT(id) FROM Player_Attributes t",
-    "gold_schema": [
-      "european_football_2.player_attributes"
-    ]
-  },
-  {
     "question_id": 1138,
     "db_id": "european_football_2",
     "question": "In what country did the Poland Ekstraklasa take place?",
@@ -11387,42 +8777,6 @@
     ]
   },
   {
-    "question_id": 1149,
-    "db_id": "thrombosis_prediction",
-    "question": "Are there more in-patient or outpatient who were male? What is the deviation in percentage?",
-    "SQL": "SELECT CAST(SUM(CASE WHEN Admission = '+' THEN 1 ELSE 0 END) AS REAL) * 100 / SUM(CASE WHEN Admission = '-' THEN 1 ELSE 0 END) FROM Patient WHERE SEX = 'M'",
-    "gold_schema": [
-      "thrombosis_prediction.patient"
-    ]
-  },
-  {
-    "question_id": 1150,
-    "db_id": "thrombosis_prediction",
-    "question": "What is the percentage of female patient were born after 1930?",
-    "SQL": "SELECT CAST(SUM(CASE WHEN STRFTIME('%Y', Birthday) > '1930' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) FROM Patient WHERE SEX = 'F'",
-    "gold_schema": [
-      "thrombosis_prediction.patient"
-    ]
-  },
-  {
-    "question_id": 1151,
-    "db_id": "thrombosis_prediction",
-    "question": "For patient born between Year 1930 to 1940, how many percent of them were inpatient?",
-    "SQL": "SELECT CAST(SUM(CASE WHEN Admission = '+' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) FROM Patient WHERE STRFTIME('%Y', Birthday) BETWEEN '1930' AND '1940'",
-    "gold_schema": [
-      "thrombosis_prediction.patient"
-    ]
-  },
-  {
-    "question_id": 1152,
-    "db_id": "thrombosis_prediction",
-    "question": "What is the ratio of outpatient to inpatient followed up treatment among all the 'SLE' diagnosed patient?",
-    "SQL": "SELECT SUM(CASE WHEN Admission = '+' THEN 1 ELSE 0 END) / SUM(CASE WHEN Admission = '-' THEN 1 ELSE 0 END) FROM Patient WHERE Diagnosis = 'SLE'",
-    "gold_schema": [
-      "thrombosis_prediction.patient"
-    ]
-  },
-  {
     "question_id": 1153,
     "db_id": "thrombosis_prediction",
     "question": "What is the disease patient '30609' diagnosed with. List all the date of laboratory tests done for this patient.",
@@ -11510,24 +8864,6 @@
     "gold_schema": [
       "thrombosis_prediction.patient",
       "thrombosis_prediction.examination"
-    ]
-  },
-  {
-    "question_id": 1162,
-    "db_id": "thrombosis_prediction",
-    "question": "How many female patients who came at the hospital in 1997 was immediately followed at the outpatient clinic?",
-    "SQL": "SELECT COUNT(*) FROM Patient WHERE STRFTIME('%Y', Description) = '1997' AND SEX = 'F' AND Admission = '-'",
-    "gold_schema": [
-      "thrombosis_prediction.patient"
-    ]
-  },
-  {
-    "question_id": 1163,
-    "db_id": "thrombosis_prediction",
-    "question": "What was the age of the youngest patient when they initially arrived at the hospital?",
-    "SQL": "SELECT MIN(STRFTIME('%Y', `First Date`) - STRFTIME('%Y', Birthday)) FROM Patient",
-    "gold_schema": [
-      "thrombosis_prediction.patient"
     ]
   },
   {
@@ -11651,33 +8987,6 @@
     ]
   },
   {
-    "question_id": 1176,
-    "db_id": "thrombosis_prediction",
-    "question": "What was the anti-nucleus antibody concentration level for the patient id 3605340 on 1996/12/2?",
-    "SQL": "SELECT ANA FROM Examination WHERE ID = 3605340 AND `Examination Date` = '1996-12-02'",
-    "gold_schema": [
-      "thrombosis_prediction.examination"
-    ]
-  },
-  {
-    "question_id": 1177,
-    "db_id": "thrombosis_prediction",
-    "question": "Was the total cholesterol status for the patient id 2927464 on 1995-9-4 at the normal level?",
-    "SQL": "SELECT CASE WHEN `T-CHO` < 250 THEN 'Normal' ELSE 'Abnormal' END FROM Laboratory WHERE ID = 2927464 AND Date = '1995-09-04'",
-    "gold_schema": [
-      "thrombosis_prediction.laboratory"
-    ]
-  },
-  {
-    "question_id": 1178,
-    "db_id": "thrombosis_prediction",
-    "question": "What was the gender of the first AORTITIS diagnosed patient?",
-    "SQL": "SELECT SEX FROM Patient WHERE Diagnosis = 'AORTITIS' AND `First Date` IS NOT NULL ORDER BY `First Date` ASC LIMIT 1",
-    "gold_schema": [
-      "thrombosis_prediction.patient"
-    ]
-  },
-  {
     "question_id": 1179,
     "db_id": "thrombosis_prediction",
     "question": "For the patient who was diagnosed with SLE on 1994/2/19, what was his/her anti-Cardiolipin antibody concentration status on 1993/11/12?",
@@ -11748,60 +9057,6 @@
     ]
   },
   {
-    "question_id": 1186,
-    "db_id": "thrombosis_prediction",
-    "question": "Lists all patients by ID who were diagnosed with Behcet's and had their exams between 01/01/197 and 12/31/1997.",
-    "SQL": "SELECT ID FROM Examination WHERE `Examination Date` BETWEEN '1997-01-01' AND '1997-12-31' AND Diagnosis = 'Behcet'",
-    "gold_schema": [
-      "thrombosis_prediction.examination"
-    ]
-  },
-  {
-    "question_id": 1187,
-    "db_id": "thrombosis_prediction",
-    "question": "How many patients who were examined between 1987/7/6 and 1996/1/31 had a GPT level greater than 30 and an ALB level less than 4? List them by their ID.",
-    "SQL": "SELECT DISTINCT ID FROM Laboratory WHERE Date BETWEEN '1987-07-06' AND '1996-01-31' AND GPT > 30 AND ALB < 4",
-    "gold_schema": [
-      "thrombosis_prediction.laboratory"
-    ]
-  },
-  {
-    "question_id": 1188,
-    "db_id": "thrombosis_prediction",
-    "question": "How many female patients born in 1964 were admitted to the hospital? List them by ID.",
-    "SQL": "SELECT ID FROM Patient WHERE STRFTIME('%Y', Birthday) = '1964' AND SEX = 'F' AND Admission = '+'",
-    "gold_schema": [
-      "thrombosis_prediction.patient"
-    ]
-  },
-  {
-    "question_id": 1189,
-    "db_id": "thrombosis_prediction",
-    "question": "What number of patients with a degree of thrombosis level 2 and ANA pattern of only S, have a level of anti-Cardiolip in antibody (IgM) 20% higher than average?",
-    "SQL": "SELECT COUNT(*) FROM Examination WHERE Thrombosis = 2 AND `ANA Pattern` = 'S' AND `aCL IgM` > (SELECT AVG(`aCL IgM`) * 1.2 FROM Examination WHERE Thrombosis = 2 AND `ANA Pattern` = 'S')",
-    "gold_schema": [
-      "thrombosis_prediction.examination"
-    ]
-  },
-  {
-    "question_id": 1190,
-    "db_id": "thrombosis_prediction",
-    "question": "What percentage of patients with a proteinuria level within the normal range have a uric acid level below the normal range?",
-    "SQL": "SELECT CAST(SUM(CASE WHEN UA <= 6.5 THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(ID) FROM Laboratory WHERE `U-PRO` > 0 AND `U-PRO` < 30",
-    "gold_schema": [
-      "thrombosis_prediction.laboratory"
-    ]
-  },
-  {
-    "question_id": 1191,
-    "db_id": "thrombosis_prediction",
-    "question": "What percentage of male patients who first presented to the hospital in 1981 were diagnosed with BEHCET?",
-    "SQL": "SELECT CAST(SUM(CASE WHEN Diagnosis = 'BEHCET' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(ID) FROM Patient WHERE STRFTIME('%Y', `First Date`) = '1981' AND SEX = 'M'",
-    "gold_schema": [
-      "thrombosis_prediction.patient"
-    ]
-  },
-  {
     "question_id": 1192,
     "db_id": "thrombosis_prediction",
     "question": "List all patients who were followed up at the outpatient clinic who underwent a laboratory test in October 1991 and had a total blood bilirubin level within the normal range.",
@@ -11840,60 +9095,6 @@
     "gold_schema": [
       "thrombosis_prediction.patient",
       "thrombosis_prediction.laboratory"
-    ]
-  },
-  {
-    "question_id": 1196,
-    "db_id": "thrombosis_prediction",
-    "question": "What is the most common sign of patients with SLE disease?",
-    "SQL": "SELECT Symptoms FROM Examination WHERE Diagnosis = 'SLE' GROUP BY Symptoms ORDER BY COUNT(Symptoms) DESC LIMIT 1",
-    "gold_schema": [
-      "thrombosis_prediction.examination"
-    ]
-  },
-  {
-    "question_id": 1197,
-    "db_id": "thrombosis_prediction",
-    "question": "When was the medical information on patient number 48473 first documented, and what disease did she have?",
-    "SQL": "SELECT `First Date`, Diagnosis FROM Patient WHERE ID = 48473",
-    "gold_schema": [
-      "thrombosis_prediction.patient"
-    ]
-  },
-  {
-    "question_id": 1198,
-    "db_id": "thrombosis_prediction",
-    "question": "How many female patients were given an APS diagnosis?",
-    "SQL": "SELECT COUNT(ID) FROM Patient WHERE SEX = 'F' AND Diagnosis = 'APS'",
-    "gold_schema": [
-      "thrombosis_prediction.patient"
-    ]
-  },
-  {
-    "question_id": 1199,
-    "db_id": "thrombosis_prediction",
-    "question": "How many patients who underwent testing in 1997 had protein levels outside the normal range?",
-    "SQL": "SELECT COUNT(ID) FROM Laboratory WHERE ALB <= 6.0 OR ALB >= 8.5 AND STRFTIME('%Y', Date) = '1997'",
-    "gold_schema": [
-      "thrombosis_prediction.laboratory"
-    ]
-  },
-  {
-    "question_id": 1200,
-    "db_id": "thrombosis_prediction",
-    "question": "What proportion of patients who had signs of thrombocytopenia had SLE diagnosed?",
-    "SQL": "SELECT CAST(SUM(CASE WHEN Diagnosis = 'SLE' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(ID) FROM Examination WHERE Symptoms = 'thrombocytopenia'",
-    "gold_schema": [
-      "thrombosis_prediction.examination"
-    ]
-  },
-  {
-    "question_id": 1201,
-    "db_id": "thrombosis_prediction",
-    "question": "What percentage of patients who were born in 1980 and were diagnosed with RA are women?",
-    "SQL": "SELECT CAST(SUM(CASE WHEN SEX = 'F' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(ID) FROM Patient WHERE Diagnosis = 'RA' AND STRFTIME('%Y', Birthday) = '1980'",
-    "gold_schema": [
-      "thrombosis_prediction.patient"
     ]
   },
   {
@@ -11937,15 +9138,6 @@
     ]
   },
   {
-    "question_id": 1206,
-    "db_id": "thrombosis_prediction",
-    "question": "When is the laboratory examination of patient '48473' where his/her AST glutamic oxaloacetic transaminase (GOT) index is above the normal range.",
-    "SQL": "SELECT Date FROM Laboratory WHERE ID = 48473 AND GOT >= 60",
-    "gold_schema": [
-      "thrombosis_prediction.laboratory"
-    ]
-  },
-  {
     "question_id": 1207,
     "db_id": "thrombosis_prediction",
     "question": "List all patients with their sex and date of birthday, whose AST glutamic oxaloacetic transaminase (GOT) index is within normal range for loboratory examination in 1994.",
@@ -11972,15 +9164,6 @@
     "SQL": "SELECT DISTINCT T1.Diagnosis FROM Patient AS T1 INNER JOIN Laboratory AS T2 ON T1.ID = T2.ID WHERE T2.GPT > 60 ORDER BY T1.Birthday ASC",
     "gold_schema": [
       "thrombosis_prediction.patient",
-      "thrombosis_prediction.laboratory"
-    ]
-  },
-  {
-    "question_id": 1210,
-    "db_id": "thrombosis_prediction",
-    "question": "What is the average index of the lactate dehydrogenase (LDH) for all patients with lactate dehydrogenase (LDH) within the normal range.",
-    "SQL": "SELECT AVG(LDH) FROM Laboratory WHERE LDH < 500",
-    "gold_schema": [
       "thrombosis_prediction.laboratory"
     ]
   },
@@ -12781,15 +9964,6 @@
     ]
   },
   {
-    "question_id": 1290,
-    "db_id": "thrombosis_prediction",
-    "question": "What is the examination date of the patient whose albumin is the highest in the normal range?",
-    "SQL": "SELECT Date FROM Laboratory WHERE ALB BETWEEN 3.5 AND 5.5 ORDER BY ALB DESC LIMIT 1",
-    "gold_schema": [
-      "thrombosis_prediction.laboratory"
-    ]
-  },
-  {
     "question_id": 1291,
     "db_id": "thrombosis_prediction",
     "question": "How many male patients have a normal level of both albumin and total protein?",
@@ -13143,15 +10317,6 @@
     ]
   },
   {
-    "question_id": 1325,
-    "db_id": "student_club",
-    "question": "What is the most expensive item that was spent in support of club events?",
-    "SQL": "SELECT expense_description FROM expense ORDER BY cost DESC LIMIT 1",
-    "gold_schema": [
-      "student_club.expense"
-    ]
-  },
-  {
     "question_id": 1326,
     "db_id": "student_club",
     "question": "How many members of the Student_Club have majored Environmental Engineering?\n",
@@ -13304,60 +10469,6 @@
     ]
   },
   {
-    "question_id": 1341,
-    "db_id": "student_club",
-    "question": "Give the location for \"Spring Budget Review\".",
-    "SQL": "SELECT location FROM event WHERE event_name = 'Spring Budget Review'",
-    "gold_schema": [
-      "student_club.event"
-    ]
-  },
-  {
-    "question_id": 1342,
-    "db_id": "student_club",
-    "question": "What was the cost for the \"Posters\" on 2019/9/4?",
-    "SQL": "SELECT cost FROM expense WHERE expense_description = 'Posters' AND expense_date = '2019-09-04'",
-    "gold_schema": [
-      "student_club.expense"
-    ]
-  },
-  {
-    "question_id": 1343,
-    "db_id": "student_club",
-    "question": "With the biggest budget for the \"Food\", what was the remaining of it?",
-    "SQL": "SELECT remaining FROM budget WHERE category = 'Food' AND amount = ( SELECT MAX(amount) FROM budget WHERE category = 'Food' )",
-    "gold_schema": [
-      "student_club.budget"
-    ]
-  },
-  {
-    "question_id": 1344,
-    "db_id": "student_club",
-    "question": "What was the notes of the fundraising on 2019/9/14?",
-    "SQL": "SELECT notes FROM income WHERE source = 'Fundraising' AND date_received = '2019-09-14'",
-    "gold_schema": [
-      "student_club.income"
-    ]
-  },
-  {
-    "question_id": 1345,
-    "db_id": "student_club",
-    "question": "How many majors are there in \"College of Humanities and Social Sciences\"?",
-    "SQL": "SELECT COUNT(major_name) FROM major WHERE college = 'College of Humanities and Social Sciences'",
-    "gold_schema": [
-      "student_club.major"
-    ]
-  },
-  {
-    "question_id": 1346,
-    "db_id": "student_club",
-    "question": "Tell the phone number of \"Carlo Jacobs\".",
-    "SQL": "SELECT phone FROM member WHERE first_name = 'Carlo' AND last_name = 'Jacobs'",
-    "gold_schema": [
-      "student_club.member"
-    ]
-  },
-  {
     "question_id": 1347,
     "db_id": "student_club",
     "question": "Tell the hometown county for \"Adela O'Gallagher\".",
@@ -13498,33 +10609,6 @@
     ]
   },
   {
-    "question_id": 1361,
-    "db_id": "student_club",
-    "question": "What is the total cost of the pizzas for all the events?",
-    "SQL": "SELECT SUM(cost) FROM expense WHERE expense_description = 'Pizza'",
-    "gold_schema": [
-      "student_club.expense"
-    ]
-  },
-  {
-    "question_id": 1362,
-    "db_id": "student_club",
-    "question": "How many cities are there in Orange County, Virginia?",
-    "SQL": "SELECT COUNT(city) FROM zip_code WHERE county = 'Orange County' AND state = 'Virginia'",
-    "gold_schema": [
-      "student_club.zip_code"
-    ]
-  },
-  {
-    "question_id": 1363,
-    "db_id": "student_club",
-    "question": "List all of the College of Humanities and Social Sciences' departments.",
-    "SQL": "SELECT department FROM major WHERE college = 'College of Humanities and Social Sciences'",
-    "gold_schema": [
-      "student_club.major"
-    ]
-  },
-  {
     "question_id": 1364,
     "db_id": "student_club",
     "question": "Where is Amy Firth's hometown?",
@@ -13656,42 +10740,6 @@
     ]
   },
   {
-    "question_id": 1377,
-    "db_id": "student_club",
-    "question": "How many student have the position of president?",
-    "SQL": "SELECT COUNT(member_id) FROM member WHERE position = 'President'",
-    "gold_schema": [
-      "student_club.member"
-    ]
-  },
-  {
-    "question_id": 1378,
-    "db_id": "student_club",
-    "question": "What is the highest amount of budget spend for an event?",
-    "SQL": "SELECT MAX(spent) FROM budget",
-    "gold_schema": [
-      "student_club.budget"
-    ]
-  },
-  {
-    "question_id": 1379,
-    "db_id": "student_club",
-    "question": "How many meeting events were held in 2020?",
-    "SQL": "SELECT COUNT(event_id) FROM event WHERE type = 'Meeting' AND SUBSTR(event_date, 1, 4) = '2020'",
-    "gold_schema": [
-      "student_club.event"
-    ]
-  },
-  {
-    "question_id": 1380,
-    "db_id": "student_club",
-    "question": "What is the total amount of money spent for food?",
-    "SQL": "SELECT SUM(spent) FROM budget WHERE category = 'Food'",
-    "gold_schema": [
-      "student_club.budget"
-    ]
-  },
-  {
     "question_id": 1381,
     "db_id": "student_club",
     "question": "List the name of students that have attended more than 7 events.",
@@ -13799,33 +10847,6 @@
     ]
   },
   {
-    "question_id": 1391,
-    "db_id": "student_club",
-    "question": "What is the ratio between students majored in finance and physics?",
-    "SQL": "SELECT SUM(CASE WHEN major_name = 'Finance' THEN 1 ELSE 0 END) / SUM(CASE WHEN major_name = 'Physics' THEN 1 ELSE 0 END) AS ratio FROM major",
-    "gold_schema": [
-      "student_club.major"
-    ]
-  },
-  {
-    "question_id": 1392,
-    "db_id": "student_club",
-    "question": "Indicate the top source of funds received in September 2019 based on their amount.",
-    "SQL": "SELECT source FROM income WHERE date_received BETWEEN '2019-09-01' and '2019-09-30' ORDER BY source DESC LIMIT 1",
-    "gold_schema": [
-      "student_club.income"
-    ]
-  },
-  {
-    "question_id": 1393,
-    "db_id": "student_club",
-    "question": "Provide the full name and email address of the Student_Club's Secretary.",
-    "SQL": "SELECT first_name, last_name, email FROM member WHERE position = 'Secretary'",
-    "gold_schema": [
-      "student_club.member"
-    ]
-  },
-  {
     "question_id": 1394,
     "db_id": "student_club",
     "question": "How many members of the Student_Club have major in 'Physics Teaching'?",
@@ -13857,15 +10878,6 @@
     ]
   },
   {
-    "question_id": 1397,
-    "db_id": "student_club",
-    "question": "On average, how much did the Student_Club spend on food for the typical event in the past?",
-    "SQL": "SELECT SUM(spent) / COUNT(spent) FROM budget WHERE category = 'Food' AND event_status = 'Closed'",
-    "gold_schema": [
-      "student_club.budget"
-    ]
-  },
-  {
     "question_id": 1398,
     "db_id": "student_club",
     "question": "Name the event with the highest amount spent on advertisement.",
@@ -13887,15 +10899,6 @@
     ]
   },
   {
-    "question_id": 1400,
-    "db_id": "student_club",
-    "question": "Among all events hold by the Student_Club in 2019, find the percentage share of events related to 'Community Service'",
-    "SQL": "SELECT CAST(SUM(CASE WHEN type = 'Community Service' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(type) FROM event WHERE SUBSTR(event_date, 1, 4) = '2019'",
-    "gold_schema": [
-      "student_club.event"
-    ]
-  },
-  {
     "question_id": 1401,
     "db_id": "student_club",
     "question": "Indicate the cost of posters for 'September Speaker' event.",
@@ -13904,15 +10907,6 @@
       "student_club.budget",
       "student_club.event",
       "student_club.expense"
-    ]
-  },
-  {
-    "question_id": 1402,
-    "db_id": "student_club",
-    "question": "What is the most popular size of t-shirt ordered by the club members?",
-    "SQL": "SELECT t_shirt_size FROM member GROUP BY t_shirt_size ORDER BY COUNT(t_shirt_size) DESC LIMIT 1",
-    "gold_schema": [
-      "student_club.member"
     ]
   },
   {
@@ -13944,42 +10938,6 @@
     "gold_schema": [
       "student_club.budget",
       "student_club.event"
-    ]
-  },
-  {
-    "question_id": 1406,
-    "db_id": "student_club",
-    "question": "Among the budgets for Food, which one has the highest budgeted amount?",
-    "SQL": "SELECT budget_id FROM budget WHERE category = 'Food' AND amount = ( SELECT MAX(amount) FROM budget )",
-    "gold_schema": [
-      "student_club.budget"
-    ]
-  },
-  {
-    "question_id": 1407,
-    "db_id": "student_club",
-    "question": "Among the budgets for Advertising, list out top three which have the most budgeted amount?",
-    "SQL": "SELECT budget_id FROM budget WHERE category = 'Advertisement' ORDER BY amount DESC LIMIT 3",
-    "gold_schema": [
-      "student_club.budget"
-    ]
-  },
-  {
-    "question_id": 1408,
-    "db_id": "student_club",
-    "question": "Calculate the total cost spent for Parking in the list.",
-    "SQL": "SELECT SUM(cost) FROM expense WHERE expense_description = 'Parking'",
-    "gold_schema": [
-      "student_club.expense"
-    ]
-  },
-  {
-    "question_id": 1409,
-    "db_id": "student_club",
-    "question": "Mention the total expense used on 8/20/2019.",
-    "SQL": "SELECT SUM(cost) FROM expense WHERE expense_date = '2019-08-20'",
-    "gold_schema": [
-      "student_club.expense"
     ]
   },
   {
@@ -14113,33 +11071,6 @@
     ]
   },
   {
-    "question_id": 1423,
-    "db_id": "student_club",
-    "question": "How many income are received with an amount of 50?",
-    "SQL": "SELECT COUNT(income_id) FROM income WHERE amount = 50",
-    "gold_schema": [
-      "student_club.income"
-    ]
-  },
-  {
-    "question_id": 1424,
-    "db_id": "student_club",
-    "question": "Among the members, how many of them have an extra large t-shirt size?",
-    "SQL": "SELECT COUNT(member_id) FROM member WHERE position = 'Member' AND t_shirt_size = 'X-Large'",
-    "gold_schema": [
-      "student_club.member"
-    ]
-  },
-  {
-    "question_id": 1425,
-    "db_id": "student_club",
-    "question": "In the College of Agriculture and Applied Sciences, how many majors are under the department of School of Applied Sciences, Technology and Education?",
-    "SQL": "SELECT COUNT(major_id) FROM major WHERE department = 'School of Applied Sciences, Technology AND Education' AND college = 'College of Agriculture AND Applied Sciences'",
-    "gold_schema": [
-      "student_club.major"
-    ]
-  },
-  {
     "question_id": 1426,
     "db_id": "student_club",
     "question": "List the last name of members with a major in environmental engineering and include its department and college name.",
@@ -14213,33 +11144,6 @@
     ]
   },
   {
-    "question_id": 1433,
-    "db_id": "student_club",
-    "question": "Which countries have zip codes with post office boxes?",
-    "SQL": "SELECT DISTINCT county FROM zip_code WHERE type = 'PO Box' AND county IS NOT NULL",
-    "gold_schema": [
-      "student_club.zip_code"
-    ]
-  },
-  {
-    "question_id": 1434,
-    "db_id": "student_club",
-    "question": "What are the zip codes that have post office boxes in the country of the country of San Juan Municipio whose state is Puerto Rico?",
-    "SQL": "SELECT zip_code FROM zip_code WHERE type = 'PO Box' AND county = 'San Juan Municipio' AND state = 'Puerto Rico'",
-    "gold_schema": [
-      "student_club.zip_code"
-    ]
-  },
-  {
-    "question_id": 1435,
-    "db_id": "student_club",
-    "question": "List the names of closed event as \"game\" that was closed from 3/15/2019 to 3/20/2020.",
-    "SQL": "SELECT DISTINCT event_name FROM event WHERE type = 'Game' AND date(SUBSTR(event_date, 1, 10)) BETWEEN '2019-03-15' AND '2020-03-20' AND status = 'Closed'",
-    "gold_schema": [
-      "student_club.event"
-    ]
-  },
-  {
     "question_id": 1436,
     "db_id": "student_club",
     "question": "Please provide links to events for members who have paid more than 50 dollar.",
@@ -14299,51 +11203,6 @@
     "gold_schema": [
       "student_club.member",
       "student_club.major"
-    ]
-  },
-  {
-    "question_id": 1442,
-    "db_id": "student_club",
-    "question": "What is the percentage of the events that went over budget?",
-    "SQL": "SELECT CAST(SUM(CASE WHEN remaining < 0 THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(budget_id) FROM budget",
-    "gold_schema": [
-      "student_club.budget"
-    ]
-  },
-  {
-    "question_id": 1443,
-    "db_id": "student_club",
-    "question": "Give the event ID, location, and status of events conducted from November 2019 to March 2020.",
-    "SQL": "SELECT event_id, location, status FROM event WHERE date(SUBSTR(event_date, 1, 10)) BETWEEN '2019-11-01' AND '2020-03-31'",
-    "gold_schema": [
-      "student_club.event"
-    ]
-  },
-  {
-    "question_id": 1444,
-    "db_id": "student_club",
-    "question": "List the expenses that spend more than fifty dollars on average.",
-    "SQL": "SELECT expense_description FROM expense GROUP BY expense_description HAVING AVG(cost) > 50",
-    "gold_schema": [
-      "student_club.expense"
-    ]
-  },
-  {
-    "question_id": 1445,
-    "db_id": "student_club",
-    "question": "Find the full name of members whose t-shirt size is extra large.",
-    "SQL": "SELECT first_name, last_name FROM member WHERE t_shirt_size = 'X-Large'",
-    "gold_schema": [
-      "student_club.member"
-    ]
-  },
-  {
-    "question_id": 1446,
-    "db_id": "student_club",
-    "question": "Calculate the percentage of zip codes that are PO boxes.",
-    "SQL": "SELECT CAST(SUM(CASE WHEN type = 'PO box' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(zip_code) FROM zip_code",
-    "gold_schema": [
-      "student_club.zip_code"
     ]
   },
   {
@@ -14588,24 +11447,6 @@
     ]
   },
   {
-    "question_id": 1470,
-    "db_id": "debit_card_specializing",
-    "question": "How many gas stations in CZE has Premium gas?",
-    "SQL": "SELECT COUNT(GasStationID) FROM gasstations WHERE Country = 'CZE' AND Segment = 'Premium'",
-    "gold_schema": [
-      "debit_card_specializing.gasstations"
-    ]
-  },
-  {
-    "question_id": 1471,
-    "db_id": "debit_card_specializing",
-    "question": "What is the ratio of costumers who pay in EUR against customers who pay in CZK?",
-    "SQL": "SELECT CAST(SUM(IIF(Currency = 'EUR', 1, 0)) AS FLOAT) / SUM(IIF(Currency = 'CZK', 1, 0)) FROM customers",
-    "gold_schema": [
-      "debit_card_specializing.customers"
-    ]
-  },
-  {
     "question_id": 1472,
     "db_id": "debit_card_specializing",
     "question": "In 2012, who had the least consumption in LAM?",
@@ -14716,42 +11557,6 @@
     ]
   },
   {
-    "question_id": 1483,
-    "db_id": "debit_card_specializing",
-    "question": "How much did customer 6 consume in total between August and November 2013?",
-    "SQL": "SELECT SUM(Consumption) FROM yearmonth WHERE CustomerID = 6 AND Date BETWEEN '201308' AND '201311'",
-    "gold_schema": [
-      "debit_card_specializing.yearmonth"
-    ]
-  },
-  {
-    "question_id": 1484,
-    "db_id": "debit_card_specializing",
-    "question": "How many more \"discount\" gas stations does the Czech Republic have compared to Slovakia?",
-    "SQL": "SELECT SUM(IIF(Country = 'CZE', 1, 0)) - SUM(IIF(Country = 'SVK', 1, 0)) FROM gasstations WHERE Segment = 'Discount'",
-    "gold_schema": [
-      "debit_card_specializing.gasstations"
-    ]
-  },
-  {
-    "question_id": 1485,
-    "db_id": "debit_card_specializing",
-    "question": "How much more was customer 7 consuming in April 2013 than customer 5?",
-    "SQL": "SELECT SUM(IIF(CustomerID = 7, Consumption, 0)) - SUM(IIF(CustomerID = 5, Consumption, 0)) FROM yearmonth WHERE Date = '201304'",
-    "gold_schema": [
-      "debit_card_specializing.yearmonth"
-    ]
-  },
-  {
-    "question_id": 1486,
-    "db_id": "debit_card_specializing",
-    "question": "Is it true that more SMEs pay in Czech koruna than in euros? If so, how many more?",
-    "SQL": "SELECT SUM(Currency = 'CZK') - SUM(Currency = 'EUR') FROM customers WHERE Segment = 'SME'",
-    "gold_schema": [
-      "debit_card_specializing.customers"
-    ]
-  },
-  {
     "question_id": 1487,
     "db_id": "debit_card_specializing",
     "question": "Which LAM customer used the Euro as their currency and had the highest consumption in October 2013?",
@@ -14792,42 +11597,6 @@
     ]
   },
   {
-    "question_id": 1491,
-    "db_id": "debit_card_specializing",
-    "question": "Which country has more \"value for money\" gas stations? Please give a total number of \"value for money\" gas stations in each country.",
-    "SQL": "SELECT Country , ( SELECT COUNT(GasStationID) FROM gasstations WHERE Segment = 'Value for money' ) FROM gasstations WHERE Segment = 'Value for money' GROUP BY Country ORDER BY COUNT(GasStationID) DESC LIMIT 1",
-    "gold_schema": [
-      "debit_card_specializing.gasstations"
-    ]
-  },
-  {
-    "question_id": 1492,
-    "db_id": "debit_card_specializing",
-    "question": "What percentage of KAM customers pay in euros?",
-    "SQL": "SELECT CAST(SUM(Currency = 'EUR') AS FLOAT) * 100 / COUNT(CustomerID) FROM customers WHERE Segment = 'KAM'",
-    "gold_schema": [
-      "debit_card_specializing.customers"
-    ]
-  },
-  {
-    "question_id": 1493,
-    "db_id": "debit_card_specializing",
-    "question": "In February 2012, what percentage of customers consumed more than 528.3?",
-    "SQL": "SELECT CAST(SUM(IIF(Consumption > 528.3, 1, 0)) AS FLOAT) * 100 / COUNT(CustomerID) FROM yearmonth WHERE Date = '201202'",
-    "gold_schema": [
-      "debit_card_specializing.yearmonth"
-    ]
-  },
-  {
-    "question_id": 1494,
-    "db_id": "debit_card_specializing",
-    "question": "What percentage of Slovakian gas stations are premium?",
-    "SQL": "SELECT CAST(SUM(IIF(Segment = 'Premium', 1, 0)) AS FLOAT) * 100 / COUNT(GasStationID) FROM gasstations WHERE Country = 'SVK'",
-    "gold_schema": [
-      "debit_card_specializing.gasstations"
-    ]
-  },
-  {
     "question_id": 1495,
     "db_id": "debit_card_specializing",
     "question": "Which client ID consumed the most in September 2013?",
@@ -14854,15 +11623,6 @@
     "SQL": "SELECT T1.CustomerID FROM customers AS T1 INNER JOIN yearmonth AS T2 ON T1.CustomerID = T2.CustomerID WHERE T2.Date = '201206' AND T1.Segment = 'SME' GROUP BY T1.CustomerID ORDER BY SUM(T2.Consumption) ASC LIMIT 1",
     "gold_schema": [
       "debit_card_specializing.customers",
-      "debit_card_specializing.yearmonth"
-    ]
-  },
-  {
-    "question_id": 1498,
-    "db_id": "debit_card_specializing",
-    "question": "What is the highest monthly consumption in the year 2012?",
-    "SQL": "SELECT SUM(Consumption) FROM yearmonth WHERE SUBSTRING(Date, 1, 4) = '2012' GROUP BY SUBSTRING(Date, 5, 2) ORDER BY SUM(Consumption) DESC LIMIT 1",
-    "gold_schema": [
       "debit_card_specializing.yearmonth"
     ]
   },
@@ -14918,15 +11678,6 @@
       "debit_card_specializing.transactions_1k",
       "debit_card_specializing.customers",
       "debit_card_specializing.products"
-    ]
-  },
-  {
-    "question_id": 1504,
-    "db_id": "debit_card_specializing",
-    "question": "What is the average total price of the transactions taken place in January, 2012?",
-    "SQL": "SELECT AVG(Amount) FROM transactions_1k WHERE Date LIKE '2012-01%'",
-    "gold_schema": [
-      "debit_card_specializing.transactions_1k"
     ]
   },
   {
@@ -14999,15 +11750,6 @@
       "debit_card_specializing.transactions_1k",
       "debit_card_specializing.customers",
       "debit_card_specializing.gasstations"
-    ]
-  },
-  {
-    "question_id": 1512,
-    "db_id": "debit_card_specializing",
-    "question": "Which customer paid the most in 2012/8/25?",
-    "SQL": "SELECT CustomerID FROM transactions_1k WHERE Date = '2012-08-25' GROUP BY CustomerID ORDER BY SUM(Price) DESC LIMIT 1",
-    "gold_schema": [
-      "debit_card_specializing.transactions_1k"
     ]
   },
   {
@@ -15150,24 +11892,6 @@
       "debit_card_specializing.transactions_1k",
       "debit_card_specializing.gasstations",
       "debit_card_specializing.yearmonth"
-    ]
-  },
-  {
-    "question_id": 1527,
-    "db_id": "debit_card_specializing",
-    "question": "Which gas station has the highest amount of revenue?",
-    "SQL": "SELECT GasStationID FROM transactions_1k GROUP BY GasStationID ORDER BY SUM(Price) DESC LIMIT 1",
-    "gold_schema": [
-      "debit_card_specializing.transactions_1k"
-    ]
-  },
-  {
-    "question_id": 1528,
-    "db_id": "debit_card_specializing",
-    "question": "What is the percentage of \"premium\" against the overall segment in \"SVK\"?",
-    "SQL": "SELECT CAST(SUM(IIF(Country = 'SVK' AND Segment = 'Premium', 1, 0)) AS FLOAT) * 100 / SUM(IIF(Country = 'SVK', 1, 0)) FROM gasstations",
-    "gold_schema": [
-      "debit_card_specializing.gasstations"
     ]
   },
   {

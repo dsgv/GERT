@@ -37,6 +37,21 @@ except ImportError:
 
 from neo4j_graphrag.retrievers import VectorCypherRetriever
 
+try:
+    from core.schemakg.connectivity_selection import connectivity_guaranteed_top_k
+    from core.schemakg.db_context_prior import (
+        build_db_aware_personalization,
+        compute_db_context_zscores,
+        get_db_name,
+    )
+except ImportError:
+    from connectivity_selection import connectivity_guaranteed_top_k
+    from db_context_prior import (
+        build_db_aware_personalization,
+        compute_db_context_zscores,
+        get_db_name,
+    )
+
 
 @dataclass
 class TableInfo:
@@ -313,18 +328,17 @@ class BaseSchemaLinkingRetrieverPPR:
         seed_rank_decay: float,
         max_ppr_iter: int,
         ppr_tol: float,
-        fusion_weight: float = 0.5,
+        fusion_weight: float = 0.85,
+        lambda_prior: float = 0.8,
+        db_max_scores: Optional[Dict[str, float]] = None,
+        enforce_connectivity: bool = True,
     ) -> Tuple[List[str], List[str]]:
         """
-        Return (top_k table names before PPR, top_k table names after fusion).
-
-        Fusion strategy: final_score = (1 - fusion_weight) * retrieval_score + fusion_weight * ppr_score
-
-        Args:
-            fusion_weight: Weight of PPR score, range [0, 1]
-                - 0: Fully use original retrieval ranking (no PPR)
-                - 0.5: Retrieval score and PPR score each contribute half
-                - 1: Fully use PPR ranking (ignore original retrieval score)
+        Execute the four-stage GERT pipeline (Algorithm 1):
+          Stage 1: Global semantic seed initialization (top-k_s seeds).
+          Stage 2: DB-aware FK-graph PPR with column-level max-similarity prior and rank decay.
+          Stage 3: L1-normalized semantic-structural score fusion.
+          Stage 4: Connectivity-guaranteed budgeted top-K selection via atomic bridge insertion.
         """
         initial_tables, retrieval_scores = self._get_retrieved_tables(query, initial_top_k, verbose)
         if not initial_tables:
@@ -333,7 +347,18 @@ class BaseSchemaLinkingRetrieverPPR:
         seed_order = [t.table_name for t in initial_tables]
         pre_names = seed_order[:top_k]
 
-        pers = build_seed_weights(seed_order, decay=seed_rank_decay)
+        candidate_dbs = [get_db_name(name) for name in seed_order]
+        db_zscores = (
+            compute_db_context_zscores(db_max_scores, candidate_dbs)
+            if (db_max_scores is not None and lambda_prior > 0)
+            else None
+        )
+        pers = build_db_aware_personalization(
+            seed_order,
+            db_zscores=db_zscores,
+            mu=seed_rank_decay,
+            lambda_prior=lambda_prior,
+        )
         nodes, adj = self._build_graph_for_ppr(seed_order)
         ppr_scores = personalized_pagerank(
             nodes,
@@ -354,7 +379,7 @@ class BaseSchemaLinkingRetrieverPPR:
         if ret_total > 0:
             retrieval_scores = {k: v / ret_total for k, v in retrieval_scores.items()}
 
-        # Fusion scores
+        # Stage 3: Semantic-structural score fusion
         fused_scores: Dict[str, float] = {}
         for name in nodes:
             ret_s = retrieval_scores.get(name, 0.0)
@@ -362,7 +387,10 @@ class BaseSchemaLinkingRetrieverPPR:
             fused_scores[name] = (1 - fusion_weight) * ret_s + fusion_weight * ppr_s
 
         ranked = sorted(fused_scores.items(), key=lambda x: x[1], reverse=True)
-        post_names = [name for name, _ in ranked[:top_k]]
+        if enforce_connectivity:
+            post_names = connectivity_guaranteed_top_k(fused_scores, adj, budget_k=top_k)
+        else:
+            post_names = [name for name, _ in ranked[:top_k]]
 
         if verbose:
             top_show = min(5, len(ranked))
@@ -380,12 +408,15 @@ class BaseSchemaLinkingRetrieverPPR:
         top_k: int = 15,
         ground_truth: List[str] = None,
         verbose: bool = True,
-        initial_top_k: int = 15,
+        initial_top_k: int = 20,
         alpha: float = 0.85,
-        seed_rank_decay: float = 0.3,
+        seed_rank_decay: float = 0.20,
         max_ppr_iter: int = 100,
         ppr_tol: float = 1e-6,
-        fusion_weight: float = 0.5,
+        fusion_weight: float = 0.85,
+        lambda_prior: float = 0.8,
+        db_max_scores: Optional[Dict[str, float]] = None,
+        enforce_connectivity: bool = True,
     ) -> List[str]:
         """
         Vector retrieval to get seeds → run PPR on table-level FK undirected graph → fuse scores and return top_k table names.
@@ -416,6 +447,9 @@ class BaseSchemaLinkingRetrieverPPR:
             max_ppr_iter=max_ppr_iter,
             ppr_tol=ppr_tol,
             fusion_weight=fusion_weight,
+            lambda_prior=lambda_prior,
+            db_max_scores=db_max_scores,
+            enforce_connectivity=enforce_connectivity,
         )
         if not ranked_names:
             if verbose:
@@ -445,12 +479,14 @@ class BaseSchemaLinkingRetrieverPPR:
         output_file: str,
         top_k: int = 15,
         verbose: bool = True,
-        initial_top_k: int = 15,
+        initial_top_k: int = 20,
         alpha: float = 0.85,
-        seed_rank_decay: float = 0.3,
+        seed_rank_decay: float = 0.20,
         max_ppr_iter: int = 100,
         ppr_tol: float = 1e-6,
-        fusion_weight: float = 0.5,
+        fusion_weight: float = 0.85,
+        lambda_prior: float = 0.8,
+        enforce_connectivity: bool = True,
     ):
         print(f"Loading data from {ground_truth_file}...")
 
@@ -508,6 +544,8 @@ class BaseSchemaLinkingRetrieverPPR:
                     max_ppr_iter=max_ppr_iter,
                     ppr_tol=ppr_tol,
                     fusion_weight=fusion_weight,
+                    lambda_prior=lambda_prior,
+                    enforce_connectivity=enforce_connectivity,
                 )
                 item["pred_schema"] = post_tables
 
@@ -566,12 +604,14 @@ def demo_batch_processing():
     retriever.process_dataset(
         ground_truth_file=ground_truth_file,
         output_file=output_file,
-        top_k=20,
+        top_k=15,
         verbose=False,
         initial_top_k=20,
         alpha=0.85,
-        seed_rank_decay=0.3,
-        fusion_weight=0.7,
+        seed_rank_decay=0.20,
+        fusion_weight=0.85,
+        lambda_prior=0.8,
+        enforce_connectivity=True,
     )
 if __name__ == "__main__":
     demo_batch_processing()

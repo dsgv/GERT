@@ -114,7 +114,7 @@ def valid_prediction_file(path, expected_rows):
         return False
     return (
         len(rows) == expected_rows
-        and all(len(row.get("pred_schema", row.get("pred_schema_link", []))) >= 20 for row in rows)
+        and all(len(row.get("pred_schema", row.get("pred_schema_link", []))) >= 15 for row in rows)
     )
 
 
@@ -138,9 +138,10 @@ def run_dataset(key, config, force=False, gert_only=False):
 
         if force or not valid_prediction_file(paths["gert"], expected_rows):
             BaseSchemaLinkingRetrieverPPR(embedder=embedder).process_dataset(
-                str(config["test"]), str(paths["gert"]), top_k=20,
+                str(config["test"]), str(paths["gert"]), top_k=15,
                 verbose=False, initial_top_k=20, alpha=0.85,
-                seed_rank_decay=0.3, fusion_weight=0.7,
+                seed_rank_decay=0.20, fusion_weight=0.85,
+                lambda_prior=0.8, enforce_connectivity=True,
             )
         if not gert_only and (force or not valid_prediction_file(paths["gert_1hop"], expected_rows)):
             SchemaLinkingRetriever1Hop(embedder=embedder).process_dataset(

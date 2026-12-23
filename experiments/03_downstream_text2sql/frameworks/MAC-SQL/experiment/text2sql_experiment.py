@@ -866,7 +866,7 @@ def mcnemar_exact(left: dict[int, bool], right: dict[int, bool]) -> dict[str, An
 
 
 def markdown_main_table(metrics: dict[str, Any]) -> str:
-    labels = {"gold": "Gold Tables", "full": "Full Schema", "dense": "SingleDPR (SGPT)", "murre": "MURRE", "gert": "GERT"}
+    labels = {"gold": "Gold Tables", "full": "Full Schema", "dense": "DR (BGE-M3)", "murre": "MURRE", "gert": "GERT"}
     lines = [
         "# Downstream Text-to-SQL results",
         "",

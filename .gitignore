@@ -171,3 +171,11 @@ cython_debug/
 # PyPI configuration file
 .pypirc
 .local_backups/
+
+# Local IDE, paper drafts, large caches, and external databases (do not push to GitHub)
+.vscode/
+最终论文修改/
+experiments/03_downstream_text2sql/data/dev_database/
+experiments/03_downstream_text2sql/data/prepared_prompts_birdunion/
+experiments/03_downstream_text2sql/data/prepared_prompts_synlink/
+experiments/05_cascade_baseline/cache/

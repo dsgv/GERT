@@ -15,7 +15,7 @@ RUNS = ROOT / "runs_and_results" / "e2e_generation"
 CONDITIONS = ("full", "dense", "murre", "gert")
 LABELS = {
     "full": "Full Schema (no routing)",
-    "dense": "SingleDPR (SGPT)",
+    "dense": "DR (BGE-M3)",
     "murre": "MURRE",
     "gert": "GERT (ours)",
 }

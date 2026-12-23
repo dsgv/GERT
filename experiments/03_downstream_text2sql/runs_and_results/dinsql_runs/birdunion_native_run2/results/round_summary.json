@@ -1,0 +1,14 @@
+{
+  "protocol_version": "dinsql_gert_replaces_schema_linker_k15_v4",
+  "generated_at": "2026-12-21T19:27:13.521185+08:00",
+  "output_dir": "runs_and_results\\dinsql_runs\\bird227_desc_sf_t0_run2\\outputs",
+  "result_dir": "runs_and_results\\dinsql_runs\\bird227_desc_sf_t0_run2\\results",
+  "metrics": {
+    "din_linker": {
+      "n": 227,
+      "bird_execution_accuracy": 0.3039647577092511,
+      "context_reduction": 0.0,
+      "avg_pipeline_tokens": 148423.25991189427
+    }
+  }
+}

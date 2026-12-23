@@ -1,0 +1,38 @@
+{
+  "experiment": {
+    "name": "synlink_3plus_728_text2sql",
+    "conditions": [
+      "gert",
+      "linkalign",
+      "core_t",
+      "ppr_sql",
+      "hipporag2",
+      "rear",
+      "murre",
+      "cred_sql",
+      "crush4sql",
+      "dense"
+    ]
+  },
+  "generation": {
+    "model": "deepseek-ai/DeepSeek-V3.2",
+    "api_base": "https://api.siliconflow.cn/v1",
+    "enable_thinking": false,
+    "temperature": 0.0,
+    "timeout_seconds": 120,
+    "api_retries": 3,
+    "retry_backoff_seconds": 2
+  },
+  "metrics": {
+    "rear": {
+      "n": 728,
+      "execution_accuracy": 0.6593406593406593,
+      "context_reduction": 0.0,
+      "avg_total_tokens": 3359.4835164835163
+    }
+  },
+  "notes": [
+    "Predicted SQL is executed on the sample's recorded db_id; database selection is not evaluated.",
+    "Latency excludes the already-completed schema-routing stage."
+  ]
+}

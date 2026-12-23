@@ -198,28 +198,28 @@ def to_markdown_str(df) -> str:
 
 
 def main():
-    ablation_res = os.path.join(repo_root, "experiments/02_ablation_study/01_component_ablation/archive_results")
+    ret_res = os.path.join(repo_root, "experiments/01_main_benchmark/results")
     all_ds = [
         {
             "name": "SpiderUnion",
             "schema": os.path.join(repo_root, "data/spider/spider_union_schema_FK.csv"),
             "gold": os.path.join(repo_root, "data/spider/murre_spider_dev.json"),
-            "dense": os.path.join(ablation_res, "spider_results/SpiderUnion_w_o_PPR.json"),
-            "gert": os.path.join(ablation_res, "spider_results/SpiderUnion_GERT_Full.json"),
+            "dense": os.path.join(ret_res, "DR_BGE-M3/DR_BGE-M3_SpiderUnion.json"),
+            "gert": os.path.join(ret_res, "GERT/GERT_SpiderUnion.json"),
         },
         {
             "name": "BirdUnion",
             "schema": os.path.join(repo_root, "data/bird/bird_union_schema_FK.csv"),
             "gold": os.path.join(repo_root, "data/bird/murre_bird_dev.json"),
-            "dense": os.path.join(ablation_res, "bird_results/BirdUnion_w_o_PPR.json"),
-            "gert": os.path.join(ablation_res, "bird_results/BirdUnion_GERT_Full.json"),
+            "dense": os.path.join(ret_res, "DR_BGE-M3/DR_BGE-M3_BirdUnion.json"),
+            "gert": os.path.join(ret_res, "GERT/GERT_BirdUnion.json"),
         },
         {
             "name": "SynLink",
             "schema": os.path.join(repo_root, "data/SynLink/SynSQL_schema_csv_300.csv"),
             "gold": os.path.join(repo_root, "data/SynLink/Formal_moderate_1k_gd.json"),
-            "dense": os.path.join(ablation_res, "synlink_results/SynLink_w_o_PPR.json"),
-            "gert": os.path.join(ablation_res, "synlink_results/SynLink_GERT_Full.json"),
+            "dense": os.path.join(ret_res, "DR_BGE-M3/DR_BGE-M3_SynLink.json"),
+            "gert": os.path.join(ret_res, "GERT/GERT_SynLink.json"),
         },
     ]
     datasets = [d for d in all_ds if os.path.exists(d["gert"]) and os.path.exists(d["dense"])]

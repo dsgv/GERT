@@ -1,0 +1,40 @@
+experiment:
+  name: synlink_dsv32_3rounds
+  expected_queries: 728
+  conditions: [cred_sql, crush4sql, murre, ppr_sql, linkalign, core_t, hipporag2, gert]
+
+paths:
+  prompt: prompts/zero_shot_sql.txt
+  database_root: data/synlink_dev_database  # Override via SYNLINK_DB_ROOT in .env
+  full_source_schema: data/synlink_union_schema_FK.txt
+  gert_input: data/prepared_prompts_synlink/gert.json
+  murre_input: data/prepared_prompts_synlink/murre.json
+  dense_input: data/prepared_prompts_synlink/dense.json
+  crush4sql_input: data/prepared_prompts_synlink/crush4sql.json
+  cred_sql_input: data/prepared_prompts_synlink/cred_sql.json
+  core_t_input: data/prepared_prompts_synlink/core_t.json
+  linkalign_input: data/prepared_prompts_synlink/linkalign.json
+  ppr_sql_input: data/prepared_prompts_synlink/ppr_sql.json
+  hipporag2_input: data/prepared_prompts_synlink/hipporag2.json
+  prepared_dir: data/prepared_prompts_synlink
+  output_dir: runs_and_results/e2e_generation/synlink/run2/outputs
+  result_dir: runs_and_results/e2e_generation/synlink/run2/results
+
+generation:
+  model: deepseek-ai/DeepSeek-V3.2
+  api_base: https://api.siliconflow.cn/v1
+  enable_thinking: false
+  temperature: 0.0
+  timeout_seconds: 180
+  api_retries: 8
+  retry_backoff_seconds: 5
+
+tokenization:
+  tokenizer_name: ""
+
+evaluation:
+  sql_timeout_seconds: 30
+  max_result_rows: 100000
+  float_round_digits: 6
+
+table_aliases: {}

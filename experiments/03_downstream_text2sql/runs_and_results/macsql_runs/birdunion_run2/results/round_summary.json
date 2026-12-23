@@ -1,0 +1,18 @@
+{
+  "protocol_version": "macsql_selector_vs_frozen_gert_k15_v2",
+  "metrics": {
+    "mac_selector": {
+      "n": 227,
+      "execution_accuracy": 0.3392070484581498,
+      "context_reduction": 0.0,
+      "avg_pipeline_tokens": 138099.81497797355
+    },
+    "gert_selector": {
+      "n": 227,
+      "execution_accuracy": 0.36123348017621143,
+      "context_reduction": 0.9686719592095123,
+      "avg_pipeline_tokens": 7195.687224669604
+    }
+  },
+  "token_definition": "Provider-reported prompt + completion tokens for the full pipeline"
+}

@@ -1,24 +1,24 @@
 experiment:
-  name: dinsql_selector_vs_gert_birdunion_100_v3
+  name: dinsql_gert_direct_birdunion_run1
   conditions: [din_linker, gert_selector]
 
 paths:
-  dataset: data/prepared_prompts/gert.json
+  dataset: data/prepared_prompts_birdunion/gert.json
   database_root: data/dev_database
-  union_schema: data/bird_union_schema_FK.txt
+  union_schema: data/bird_union_schema_FK_desc.txt
   dinsql_repo: frameworks/DIN-SQL
-  # v3 protocol: keep every stochastic round isolated for later mean +/- std.
-  output_dir: runs_and_results/dinsql_runs/dinsql_selector_runs/run1/outputs
-  result_dir: runs_and_results/dinsql_runs/dinsql_selector_runs/run1/results
+  output_dir: runs_and_results/dinsql_runs/birdunion_gert_run1/outputs
+  result_dir: runs_and_results/dinsql_runs/birdunion_gert_run1/results
 
 routing:
   k: 15
+  include_column_descriptions: true
   linker_parse_attempts: 2
 
 runtime:
-  workers: 2
-  api_retries: 3
-  retry_backoff_seconds: 2
+  workers: 6
+  api_retries: 8
+  retry_backoff_seconds: 5
   request_timeout_seconds: 180
 
 evaluation:
@@ -31,3 +31,5 @@ smoke_question_ids: [94, 125, 253, 630, 723, 1001, 1127, 1252, 1450, 1500]
 table_aliases:
   student_loan.filed_for_bankruptcy: filed_for_bankrupcy
   card_games.ruling: rulings
+  app_store.googleplaystore: playstore
+  app_store.googleplaystore_user_reviews: user_reviews

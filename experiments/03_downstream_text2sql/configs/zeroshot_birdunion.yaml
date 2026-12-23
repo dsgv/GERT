@@ -1,0 +1,47 @@
+experiment:
+  name: birdunion_227_desc_dsv32_3rounds
+  expected_queries: 227
+  conditions: [full, cred_sql, crush4sql, murre, ppr_sql, linkalign, core_t, hipporag2, gert]
+
+paths:
+  prompt: prompts/zero_shot_sql.txt
+  database_root: data/dev_database
+  full_source_schema: data/bird_union_schema_FK_desc.txt
+  gert_input: data/prepared_prompts_birdunion/gert.json
+  murre_input: data/prepared_prompts_birdunion/murre.json
+  dense_input: data/prepared_prompts_birdunion/dense.json
+  crush4sql_input: data/prepared_prompts_birdunion/crush4sql.json
+  cred_sql_input: data/prepared_prompts_birdunion/cred_sql.json
+  core_t_input: data/prepared_prompts_birdunion/core_t.json
+  linkalign_input: data/prepared_prompts_birdunion/linkalign.json
+  ppr_sql_input: data/prepared_prompts_birdunion/ppr_sql.json
+  hipporag2_input: data/prepared_prompts_birdunion/hipporag2.json
+  prepared_dir: data/prepared_prompts_birdunion
+  output_dir: runs_and_results/e2e_generation/birdunion/run2/outputs
+  result_dir: runs_and_results/e2e_generation/birdunion/run2/results
+
+generation:
+  model: deepseek-ai/DeepSeek-V3.2
+  api_base: https://api.siliconflow.cn/v1
+  enable_thinking: false
+  temperature: 0.0
+  timeout_seconds: 180
+  api_retries: 8
+  retry_backoff_seconds: 5
+
+tokenization:
+  tokenizer_name: ""
+
+evaluation:
+  sql_timeout_seconds: 30
+  max_result_rows: 100000
+  float_round_digits: 6
+
+table_aliases:
+  student_loan.filed_for_bankruptcy: filed_for_bankrupcy
+  card_games.ruling: rulings
+  app_store.googleplaystore: playstore
+  app_store.googleplaystore_user_reviews: user_reviews
+  regional_sales.sales_orders: Sales Orders
+  regional_sales.store_locations: Store Locations
+  airline.air_carriers: Air Carriers

@@ -1,0 +1,33 @@
+{
+  "experiment": {
+    "name": "dinsql_gert_direct_bird227_desc_sf_t0",
+    "conditions": [
+      "din_linker",
+      "gert_selector"
+    ]
+  },
+  "protocol": {
+    "protocol_version": "dinsql_gert_replaces_schema_linker_k15_v4",
+    "upstream_commit": "0474801616130413b024fd008b016a190684649e",
+    "k": 15,
+    "din_schema_input": "full union schema for schema linking; tables named by Schema_links are serialized and passed to classification, generation, and self-correction",
+    "gert_schema_input": "GERT replaces schema linking; the frozen Top-K table list and prepared schema are passed directly to classification, generation, and self-correction",
+    "compatible_native_prediction_protocol": "dinsql_selector_vs_frozen_gert_k15_v3",
+    "evidence": "question-specific hint empty; database descriptions included in prepared schema when available",
+    "gold_db_id": "hidden from prompts; execution/evaluation only",
+    "pipeline": "Native: schema linking -> classification -> generation -> self-correction; GERT: classification -> generation -> self-correction",
+    "total_tokens": "provider-reported prompt + completion tokens across each condition's LLM stages",
+    "context_reduction": "end-to-end: zero for DIN because its selector reads the full union schema; GERT is measured against the full union schema",
+    "bird_ex": "set(predicted_rows) == set(gold_rows), matching upstream evaluator",
+    "gert_routing_cost": "excluded because GERT predictions are frozen inputs",
+    "model_parameters": "temperature=0.0; enable_thinking=false"
+  },
+  "metrics": {
+    "din_linker": {
+      "n": 227,
+      "bird_execution_accuracy": 0.3436123348017621,
+      "context_reduction": 0.0,
+      "avg_pipeline_tokens": 146124.73127753305
+    }
+  }
+}

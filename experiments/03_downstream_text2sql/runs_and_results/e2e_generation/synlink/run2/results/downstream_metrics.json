@@ -1,0 +1,79 @@
+{
+  "experiment": {
+    "name": "synlink_728_dsv32_3rounds",
+    "expected_queries": 728,
+    "conditions": [
+      "cred_sql",
+      "crush4sql",
+      "murre",
+      "ppr_sql",
+      "linkalign",
+      "core_t",
+      "hipporag2",
+      "gert"
+    ]
+  },
+  "generation": {
+    "model": "deepseek-ai/DeepSeek-V3.2",
+    "api_base": "https://api.siliconflow.cn/v1",
+    "enable_thinking": false,
+    "temperature": 0.0,
+    "timeout_seconds": 180,
+    "api_retries": 8,
+    "retry_backoff_seconds": 5
+  },
+  "metrics": {
+    "cred_sql": {
+      "n": 728,
+      "execution_accuracy": 0.6043956043956044,
+      "context_reduction": 0.0,
+      "avg_total_tokens": 3169.7733516483518
+    },
+    "crush4sql": {
+      "n": 728,
+      "execution_accuracy": 0.510989010989011,
+      "context_reduction": 0.0,
+      "avg_total_tokens": 3315.0
+    },
+    "murre": {
+      "n": 728,
+      "execution_accuracy": 0.6442307692307693,
+      "context_reduction": 0.0,
+      "avg_total_tokens": 3308.6071428571427
+    },
+    "ppr_sql": {
+      "n": 728,
+      "execution_accuracy": 0.6964285714285714,
+      "context_reduction": 0.0,
+      "avg_total_tokens": 3608.9175824175823
+    },
+    "linkalign": {
+      "n": 728,
+      "execution_accuracy": 0.6112637362637363,
+      "context_reduction": 0.0,
+      "avg_total_tokens": 3228.7184065934066
+    },
+    "core_t": {
+      "n": 728,
+      "execution_accuracy": 0.6758241758241759,
+      "context_reduction": 0.0,
+      "avg_total_tokens": 3188.355769230769
+    },
+    "gert": {
+      "n": 728,
+      "execution_accuracy": 0.6758241758241759,
+      "context_reduction": 0.0,
+      "avg_total_tokens": 3298.293956043956
+    },
+    "hipporag2": {
+      "n": 728,
+      "execution_accuracy": 0.6442307692307693,
+      "context_reduction": 0.0,
+      "avg_total_tokens": 3366.037087912088
+    }
+  },
+  "notes": [
+    "Predicted SQL is executed on the sample's recorded db_id; database selection is not evaluated.",
+    "Latency excludes the already-completed schema-routing stage."
+  ]
+}

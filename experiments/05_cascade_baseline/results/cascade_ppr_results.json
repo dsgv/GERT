@@ -1,0 +1,104 @@
+{
+  "SpiderUnion": {
+    "Top1-Seed DB + PPR": {
+      "n": 263,
+      "db_acc": 86.69,
+      "recall": 86.69,
+      "cr": 86.69,
+      "precision": 52.19,
+      "f1": 62.65
+    },
+    "ColMax-DB + PPR": {
+      "n": 263,
+      "db_acc": 79.47,
+      "recall": 79.47,
+      "cr": 79.47,
+      "precision": 47.22,
+      "f1": 56.84
+    },
+    "LinkAlign-DB + PPR": {
+      "n": 263,
+      "db_acc": 73.76,
+      "recall": 73.76,
+      "cr": 73.76,
+      "precision": 43.04,
+      "f1": 52.02
+    },
+    "GERT (Global Soft Pool)": {
+      "n": 263,
+      "db_acc": 90.11,
+      "recall": 97.34,
+      "cr": 95.82,
+      "precision": 14.25,
+      "f1": 24.74
+    }
+  },
+  "BirdUnion": {
+    "Top1-Seed DB + PPR": {
+      "n": 1170,
+      "db_acc": 77.69,
+      "recall": 77.69,
+      "cr": 77.69,
+      "precision": 30.09,
+      "f1": 41.33
+    },
+    "ColMax-DB + PPR": {
+      "n": 1170,
+      "db_acc": 78.38,
+      "recall": 78.38,
+      "cr": 78.38,
+      "precision": 30.0,
+      "f1": 41.4
+    },
+    "LinkAlign-DB + PPR": {
+      "n": 1170,
+      "db_acc": 76.67,
+      "recall": 76.67,
+      "cr": 76.67,
+      "precision": 29.86,
+      "f1": 40.93
+    },
+    "GERT (Global Soft Pool)": {
+      "n": 1170,
+      "db_acc": 82.22,
+      "recall": 93.2,
+      "cr": 91.2,
+      "precision": 13.75,
+      "f1": 23.86
+    }
+  },
+  "SynLink": {
+    "Top1-Seed DB + PPR": {
+      "n": 967,
+      "db_acc": 74.04,
+      "recall": 73.95,
+      "cr": 73.73,
+      "precision": 25.55,
+      "f1": 36.71
+    },
+    "ColMax-DB + PPR": {
+      "n": 967,
+      "db_acc": 71.25,
+      "recall": 71.16,
+      "cr": 70.94,
+      "precision": 24.4,
+      "f1": 35.17
+    },
+    "LinkAlign-DB + PPR": {
+      "n": 967,
+      "db_acc": 71.46,
+      "recall": 71.36,
+      "cr": 71.15,
+      "precision": 24.46,
+      "f1": 35.27
+    },
+    "GERT (Global Soft Pool)": {
+      "n": 967,
+      "db_acc": 75.49,
+      "recall": 89.08,
+      "cr": 81.7,
+      "precision": 18.58,
+      "f1": 30.38
+    }
+  }
+}
