@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare DIN-SQL table selection with frozen GERT routing on BirdUnion-100."""
+"""Compare DIN-SQL schema linking with direct frozen GERT routing on BirdUnion."""
 
 from __future__ import annotations
 
@@ -18,11 +18,60 @@ import threading
 import time
 from typing import Any
 
-from dotenv import load_dotenv
+try:
+    from dotenv import load_dotenv
+except ImportError:
+    def load_dotenv(path: Path | str | None = None, **_kwargs: Any) -> bool:
+        if not path:
+            return False
+        p = Path(path)
+        if not p.is_file():
+            return False
+        for line in p.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            k, v = line.split("=", 1)
+            os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+        return True
 from openai import OpenAI
 from tqdm import tqdm
 import yaml
 from prepared_inputs import load_prepared_dataset
+from prepare_birdunion_desc_prompts import load_all_column_descriptions
+
+_DESC_MAP_CACHE: dict[str, str] | None = None
+
+
+def get_desc_map() -> dict[str, str]:
+    global _DESC_MAP_CACHE
+    if _DESC_MAP_CACHE is None:
+        _DESC_MAP_CACHE = load_all_column_descriptions()
+    return _DESC_MAP_CACHE
+
+
+def annotate_schema_with_descriptions(schema_text: str, enabled: bool = True) -> str:
+    if not enabled:
+        return schema_text
+    desc_map = get_desc_map()
+    parts = schema_text.split("\n\nCandidate table: ")
+    new_blocks: list[str] = []
+    for idx, blk in enumerate(parts):
+        full_blk = (blk if idx == 0 else ("Candidate table: " + blk)).strip()
+        first_line = full_blk.splitlines()[0] if full_blk else ""
+        if first_line.startswith("Candidate table: "):
+            cand_key = first_line.split("Candidate table: ", 1)[1].strip().lower()
+            exec_key = ""
+            for ln in full_blk.splitlines()[1:3]:
+                if ln.startswith("Executable SQLite table name: "):
+                    db_part = cand_key.split(".", 1)[0]
+                    exec_key = f"{db_part}.{ln.split(': ', 1)[1].strip()}".lower()
+                    break
+            desc = desc_map.get(cand_key) or desc_map.get(exec_key)
+            if desc:
+                full_blk = f"{full_blk}\n{desc}"
+        new_blocks.append(full_blk)
+    return "\n\n".join(new_blocks)
 
 
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -43,7 +92,8 @@ CONDITION_LABELS = {
     "gert_selector": "DIN-SQL + GERT (ours)",
 }
 UPSTREAM_COMMIT = "0474801616130413b024fd008b016a190684649e"
-PROTOCOL_VERSION = "dinsql_selector_vs_frozen_gert_k15_v3"
+NATIVE_COMPATIBLE_PROTOCOL = "dinsql_selector_vs_frozen_gert_k15_v3"
+PROTOCOL_VERSION = "dinsql_gert_replaces_schema_linker_k15_v4"
 PROMPT_NAMES = (
     "SYSTEM_SCHEMA_LINKING_TEMPLATE",
     "HUMAN_SCHEMA_LINKING_TEMPLATE",
@@ -127,7 +177,7 @@ def safe_stdev(values: list[float]) -> float:
 
 
 class DefaultParameterLLM:
-    """OpenAI-compatible client that sends model and messages only."""
+    """OpenAI-compatible client with deterministic sampling and thinking disabled."""
 
     def __init__(self, config: dict[str, Any]) -> None:
         load_dotenv(ROOT / ".env")
@@ -170,6 +220,8 @@ class DefaultParameterLLM:
                 response = self.client.chat.completions.create(
                     model=self.model,
                     messages=messages,
+                    temperature=0.0,
+                    extra_body={"enable_thinking": False},
                 )
                 usage = response.usage
                 return {
@@ -268,11 +320,41 @@ def find_linked_tables(
     return selected
 
 
-def extract_schema_links(text: str) -> list[str]:
+def extract_schema_links(text: str) -> list[str] | None:
     matches = re.findall(r"Schema_links\s*:\s*\[(.*?)\]", text, flags=re.I | re.S)
     if not matches:
-        return []
+        return None
     return [item.strip().strip("`\"'") for item in matches[-1].split(",") if item.strip()]
+
+
+def gert_candidate_schema(
+    row: dict[str, Any], catalog: SQLiteCatalog, k: int
+) -> tuple[list[str], str]:
+    selected_tables = list(row["predicted_schemas_at15"])
+    if len(selected_tables) != k or len({table.casefold() for table in selected_tables}) != k:
+        raise ValueError(f"GERT question {row['question_id']} does not contain unique K={k}")
+    schema_text = row["schema_text"]
+    headings = re.findall(r"(?m)^Candidate table: (.+)$", schema_text)
+    if len(headings) != k:
+        raise ValueError(f"GERT question {row['question_id']} schema does not contain K={k} tables")
+    for selected, heading in zip(selected_tables, headings):
+        db_id, physical, _ = catalog.resolve_table(selected)
+        allowed_names = {selected.casefold(), f"{db_id}.{physical}".casefold()}
+        alias = catalog.aliases.get(selected.casefold())
+        if alias:
+            allowed_names.add(f"{db_id}.{alias}".casefold())
+        if heading.casefold() not in allowed_names:
+            raise ValueError(f"GERT question {row['question_id']} schema table differs from {selected}")
+    return selected_tables, schema_text
+
+
+def compatible_record(record: dict[str, Any], condition: str) -> bool:
+    if record.get("condition") != condition:
+        return False
+    version = record.get("protocol_version")
+    if condition == "din_linker":
+        return version in {PROTOCOL_VERSION, NATIVE_COMPATIBLE_PROTOCOL}
+    return version == PROTOCOL_VERSION and record.get("linker_call_count") == 0
 
 
 def build_linker_messages(
@@ -374,54 +456,48 @@ def process_query(
     downstream_calls: list[dict[str, Any]] = []
     linker_fillers: list[str] = []
 
+    include_desc = bool(config.get("routing", {}).get("include_column_descriptions", True))
+    linker_response = ""
     if condition == "gert_selector":
-        selected_tables = list(row["predicted_schemas_at15"])
-        if len(selected_tables) != k or len({x.casefold() for x in selected_tables}) != k:
-            raise ValueError(f"GERT question {row['question_id']} does not contain K={k}")
-        linker_schema, pre_mappings = catalog.serialize(selected_tables)
-        if len(pre_mappings) != k:
-            raise ValueError(f"GERT question {row['question_id']} resolved fewer than K={k} tables")
+        # GERT is the schema linker. Its frozen table list and prepared DDL are
+        # the inputs to every remaining DIN-SQL stage.
+        selected_tables, schema_text = gert_candidate_schema(row, catalog, k)
+        linked_tables = list(selected_tables)
+        schema_links = list(selected_tables)
     else:
         # The DIN-SQL schema linker sees the complete union schema.  In the
         # global-schema adaptation, the physical tables named by Schema_links
         # are its selector output and become the candidate schema downstream.
-        selected_tables: list[str] = []
-        linker_schema = union_schema
-
-    linker_response = ""
-    schema_links: list[str] = []
-    linked_tables: list[str] = []
-    attempts = int(config["routing"]["linker_parse_attempts"])
-    correction = ""
-    for _ in range(attempts):
-        call = llm.complete(
-            build_linker_messages(prompts, linker_schema, row["question"], correction),
-            "schema_linking",
-        )
-        linker_calls.append(call)
-        linker_response = call["content"]
-        schema_links = extract_schema_links(linker_response)
-        linked_tables = find_linked_tables(linker_response, exact_tables, tables_by_name)
-        if schema_links and (condition == "gert_selector" or linked_tables):
-            break
-        correction = (
-            "The previous response was not parseable. Use fully-qualified identifiers and end "
-            "with `Schema_links: [...]`."
-        )
-    if not schema_links:
-        raise ValueError(f"DIN-SQL schema linking was not parseable for question {row['question_id']}")
-
-    if condition == "din_linker":
+        schema_links = None
+        linked_tables = []
+        correction = ""
+        for _ in range(int(config["routing"]["linker_parse_attempts"])):
+            call = llm.complete(
+                build_linker_messages(prompts, union_schema, row["question"], correction),
+                "schema_linking",
+            )
+            linker_calls.append(call)
+            linker_response = call["content"]
+            schema_links = extract_schema_links(linker_response)
+            linked_tables = find_linked_tables(linker_response, exact_tables, tables_by_name)
+            if schema_links and linked_tables:
+                break
+            correction = (
+                "The previous response was not parseable. Use fully-qualified identifiers and end "
+                "with `Schema_links: [...]`."
+            )
+        if not schema_links:
+            raise ValueError(
+                f"DIN-SQL schema linking was not parseable for question {row['question_id']}; "
+                f"response ending: {linker_response[-500:]!r}"
+            )
         if not linked_tables:
             raise ValueError(f"DIN-SQL linker linked no valid table for question {row['question_id']}")
         selected_tables = linked_tables
         schema_text, mappings = catalog.serialize(selected_tables)
         if len(mappings) != len(selected_tables):
             raise ValueError("DIN-SQL selector output contains unresolved tables")
-    else:
-        schema_text, mappings = catalog.serialize(selected_tables)
-        if len(mappings) != k:
-            raise ValueError(f"Resolved {len(mappings)} tables; expected K={k}")
+        schema_text = annotate_schema_with_descriptions(schema_text, include_desc)
 
     common_values = {
         "schema": schema_text,
@@ -434,6 +510,11 @@ def process_query(
     classification_human += (
         "\nUse only the candidate schema above. Do not infer a hidden target database."
     )
+    if condition == "gert_selector":
+        classification_human += (
+            "\nSchema links are GERT's table-level candidates. Use the complete candidate DDL "
+            "to resolve the question's columns and foreign keys."
+        )
     classification_call = llm.complete(
         [
             {"role": "system", "content": prompts["SYSTEM_CLASSIFICATION_TEMPLATE"]},
@@ -461,6 +542,11 @@ def process_query(
         "\nThe final SQL must use the `Executable SQLite table name` shown in the schema, "
         "not a database-qualified table name."
     )
+    if condition == "gert_selector":
+        generation_human += (
+            "\nSchema links are GERT's table-level candidates. All their columns and foreign keys "
+            "in the candidate schema are available for SQL generation."
+        )
     generation_call = llm.complete(
         [
             {"role": "system", "content": prompts[system_name]},
@@ -522,11 +608,11 @@ def process_query(
         "schema_scope": (
             "din_selector_from_full_union"
             if condition == "din_linker"
-            else "frozen_gert_k15"
+            else "frozen_gert_k15_direct"
         ),
         "schema_table_count": len(selected_tables),
         "model": llm.model,
-        "model_parameters": "provider_defaults",
+        "model_parameters": "temperature=0.0; enable_thinking=false",
         "gold_db_id_visibility": "execution_and_evaluation_only",
         "evidence": "",
         "selected_tables": selected_tables,
@@ -645,7 +731,7 @@ def build_run_summary(
         "run_name": output_dir.parent.name if output_dir.name == "outputs" else output_dir.name,
         "output_dir": report_path(output_dir),
         "model": model,
-        "model_parameters": "provider_defaults",
+        "model_parameters": "temperature=0.0; enable_thinking=false",
         "token_definition": (
             "Provider-reported prompt + completion tokens across schema linking, "
             "classification, SQL generation, and self-correction"
@@ -661,7 +747,7 @@ def write_run_summary(summary: dict[str, Any], output_dir: Path) -> None:
         "",
         f"- Protocol: `{summary['protocol_version']}`",
         f"- Run: `{summary['run_name']}`",
-        f"- Model: `{summary['model']}` (provider defaults)",
+        f"- Model: `{summary['model']}` ({summary['model_parameters']})",
         "",
         "| Condition | Completed | Prompt Tokens | Completion Tokens | Total Tokens | Avg Tokens / Question | Avg Wall Time |",
         "| :-- | --: | --: | --: | --: | --: | --: |",
@@ -679,7 +765,7 @@ def write_run_summary(summary: dict[str, Any], output_dir: Path) -> None:
     lines.extend(
         [
             "",
-            "`Total Tokens` includes every successful LLM call in all four DIN-SQL stages.",
+            "`Total Tokens` includes the LLM calls in each pipeline: four stages for native DIN-SQL and three stages for GERT.",
         ]
     )
     (output_dir / "run_summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -688,31 +774,29 @@ def write_run_summary(summary: dict[str, Any], output_dir: Path) -> None:
 def validate(config: dict[str, Any]) -> None:
     paths = config["paths"]
     dataset = load_prepared_dataset(resolve(paths["dataset"]))
-    if len(dataset) != 100:
-        raise ValueError(f"Expected BirdUnion-100, found {len(dataset)} rows")
+    if len(dataset) == 0:
+        raise ValueError(f"Expected non-empty dataset, found {len(dataset)} rows")
     k = int(config["routing"]["k"])
-    for row in dataset:
-        route = list(row["predicted_schemas_at15"])
-        if len(route) != k or len({x.casefold() for x in route}) != k:
-            raise ValueError(f"Question {row['question_id']} does not have unique K={k}")
     repo = resolve(paths["dinsql_repo"])
     prompts = load_upstream_prompts(repo)
     catalog = SQLiteCatalog(resolve(paths["database_root"]), config.get("table_aliases", {}))
     exact, _ = canonical_table_map(catalog)
     for row in dataset:
-        _, mappings = catalog.serialize(list(row["predicted_schemas_at15"]))
-        if len(mappings) != k:
-            raise ValueError(f"Question {row['question_id']} route does not resolve to K={k}")
+        gert_candidate_schema(row, catalog, k)
+        catalog.database_path(row["db_id"])
     union_schema = resolve(paths["union_schema"]).read_text(encoding="utf-8")
-    if "-- Database:" not in union_schema:
+    if "-- Database:" not in union_schema and not re.search(
+        r"(?m)^Candidate table:\s*[^.\r\n]+\.[^\r\n]+", union_schema
+    ):
         raise ValueError("Union schema lacks database identity headers")
     print("DIN-SQL BirdUnion adapter validation passed")
     print(f"Questions: {len(dataset)}; K={k}; physical tables={len(exact)}")
     print(f"Upstream commit: {UPSTREAM_COMMIT}; prompt constants={len(prompts)}")
     print(f"Protocol version: {PROTOCOL_VERSION}")
-    print("Protocol: DIN selector from full union schema vs frozen GERT K=15; gold db_id hidden; evidence empty")
-    print("Pipeline: schema linking -> classification -> generation -> self-correction")
-    print("Model sampling parameters: provider defaults")
+    print("Protocol: DIN selector from full union schema vs direct frozen GERT K=15; gold db_id hidden; question-specific hint empty")
+    print("Native: schema linking -> classification -> generation -> self-correction")
+    print("GERT: frozen table schema -> classification -> generation -> self-correction")
+    print("Model sampling parameters: temperature=0.0; enable_thinking=false")
 
 
 def run(
@@ -738,7 +822,7 @@ def run(
         incompatible = sorted(
             qid
             for qid, record in existing.items()
-            if record.get("protocol_version") != PROTOCOL_VERSION
+            if not compatible_record(record, known_condition)
         )
         if incompatible:
             raise ValueError(
@@ -779,7 +863,8 @@ def run(
                     qid = int(row["question_id"])
                     failed.append((qid, f"{type(exc).__name__}: {exc}"))
                     tqdm.write(
-                        f"[{condition}] question {qid} failed; left pending for next resume run"
+                        f"[{condition}] question {qid} failed; left pending for next resume run "
+                        f"({type(exc).__name__}: {exc})"
                     )
                     continue
                 completed[int(result["question_id"])] = result
@@ -800,7 +885,7 @@ def run(
             compatible_records = [
                 known[qid]
                 for qid in sorted(expected & set(known))
-                if known[qid].get("protocol_version") == PROTOCOL_VERSION
+                if compatible_record(known[qid], known_condition)
             ]
             if compatible_records:
                 records_by_condition[known_condition] = compatible_records
@@ -944,12 +1029,12 @@ def evaluate_all(
         incompatible = sorted(
             int(predicted["question_id"])
             for predicted in predictions
-            if predicted.get("protocol_version") != PROTOCOL_VERSION
+            if not compatible_record(predicted, condition)
         )
         if incompatible:
             raise ValueError(
                 "Predictions use an incompatible DIN-SQL protocol for question IDs: "
-                f"{incompatible[:10]}. Evaluate a v2 per-run output directory instead."
+                f"{incompatible[:10]}. Evaluate a compatible per-run output directory instead."
             )
         if condition == "din_linker":
             invalid_selector = sorted(
@@ -971,12 +1056,20 @@ def evaluate_all(
                 int(predicted["question_id"])
                 for predicted in predictions
                 if int(predicted["question_id"]) in source_by_id
-                and predicted.get("selected_tables")
-                != source_by_id[int(predicted["question_id"])]["predicted_schemas_at15"]
+                and (
+                    predicted.get("selected_tables")
+                    != source_by_id[int(predicted["question_id"])]["predicted_schemas_at15"]
+                    or predicted.get("linked_tables") != predicted.get("selected_tables")
+                    or predicted.get("schema_links") != predicted.get("selected_tables")
+                    or predicted.get("schema_scope") != "frozen_gert_k15_direct"
+                    or predicted.get("linker_usage", {}).get("total_tokens") != 0
+                    or predicted.get("schema_tokens_estimate")
+                    != chars_div_4(source_by_id[int(predicted["question_id"])]["schema_text"])
+                )
             ]
             if route_mismatches:
                 raise ValueError(
-                    "GERT selected_tables differs from frozen predicted_schemas_at15 for "
+                    "GERT predictions do not preserve the direct frozen schema-linker replacement for "
                     f"question IDs: {sorted(route_mismatches)}"
                 )
         metrics, per_query = evaluate_condition(
@@ -987,7 +1080,7 @@ def evaluate_all(
 
     labels = CONDITION_LABELS
     lines = [
-        "# DIN-SQL schema-linking replacement on BirdUnion-100",
+        f"# DIN-SQL schema-linking replacement on BirdUnion-{len(source_rows)}",
         "",
         "| Schema Input | BIRD EX | Context Red. | Tokens/Query |",
         "| :-- | --: | --: | --: |",
@@ -1009,18 +1102,22 @@ def evaluate_all(
                 "full union schema for schema linking; tables named by Schema_links "
                 "are serialized and passed to classification, generation, and self-correction"
             ),
-            "gert_schema_input": "frozen predicted_schemas_at15 in all four LLM stages",
-            "evidence": "empty",
+            "gert_schema_input": (
+                "GERT replaces schema linking; the frozen Top-K table list and prepared schema "
+                "are passed directly to classification, generation, and self-correction"
+            ),
+            "compatible_native_prediction_protocol": NATIVE_COMPATIBLE_PROTOCOL,
+            "evidence": "question-specific hint empty; database descriptions included in prepared schema when available",
             "gold_db_id": "hidden from prompts; execution/evaluation only",
-            "pipeline": "schema linking -> classification -> generation -> self-correction",
-            "total_tokens": "provider-reported prompt + completion tokens across all four stages",
+            "pipeline": "Native: schema linking -> classification -> generation -> self-correction; GERT: classification -> generation -> self-correction",
+            "total_tokens": "provider-reported prompt + completion tokens across each condition's LLM stages",
             "context_reduction": (
                 "end-to-end: zero for DIN because its selector reads the full union schema; "
                 "GERT is measured against the full union schema"
             ),
             "bird_ex": "set(predicted_rows) == set(gold_rows), matching upstream evaluator",
             "gert_routing_cost": "excluded because GERT predictions are frozen inputs",
-            "model_parameters": "provider defaults; no sampling parameters sent",
+            "model_parameters": "temperature=0.0; enable_thinking=false",
         },
         "metrics": all_metrics,
     }

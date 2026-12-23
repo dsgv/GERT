@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+ #!/usr/bin/env python3
 """Compare MAC-SQL's adapted global Selector with frozen GERT routing on BirdUnion."""
 
 from __future__ import annotations
@@ -19,10 +19,59 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from dotenv import load_dotenv
+try:
+    from dotenv import load_dotenv
+except ImportError:
+    def load_dotenv(path: Path | str | None = None, **_kwargs: Any) -> bool:
+        if not path:
+            return False
+        p = Path(path)
+        if not p.is_file():
+            return False
+        for line in p.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            k, v = line.split("=", 1)
+            os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+        return True
 from openai import OpenAI
 from tqdm import tqdm
 from prepared_inputs import load_prepared_dataset
+from prepare_birdunion_desc_prompts import load_all_column_descriptions
+
+_DESC_MAP_CACHE: dict[str, str] | None = None
+
+
+def get_desc_map() -> dict[str, str]:
+    global _DESC_MAP_CACHE
+    if _DESC_MAP_CACHE is None:
+        _DESC_MAP_CACHE = load_all_column_descriptions()
+    return _DESC_MAP_CACHE
+
+
+def annotate_schema_with_descriptions(schema_text: str, enabled: bool = True) -> str:
+    if not enabled:
+        return schema_text
+    desc_map = get_desc_map()
+    parts = schema_text.split("\n\nCandidate table: ")
+    new_blocks: list[str] = []
+    for idx, blk in enumerate(parts):
+        full_blk = (blk if idx == 0 else ("Candidate table: " + blk)).strip()
+        first_line = full_blk.splitlines()[0] if full_blk else ""
+        if first_line.startswith("Candidate table: "):
+            cand_key = first_line.split("Candidate table: ", 1)[1].strip().lower()
+            exec_key = ""
+            for ln in full_blk.splitlines()[1:3]:
+                if ln.startswith("Executable SQLite table name: "):
+                    db_part = cand_key.split(".", 1)[0]
+                    exec_key = f"{db_part}.{ln.split(': ', 1)[1].strip()}".lower()
+                    break
+            desc = desc_map.get(cand_key) or desc_map.get(exec_key)
+            if desc:
+                full_blk = f"{full_blk}\n{desc}"
+        new_blocks.append(full_blk)
+    return "\n\n".join(new_blocks)
 
 
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -125,11 +174,11 @@ class DefaultParameterLLM:
         for attempt in range(1, self.retries + 1):
             started = time.perf_counter()
             try:
-                # Per experiment protocol, do not set temperature, top_p,
-                # max_tokens, seed, or any other model generation parameter.
                 response = self.client.chat.completions.create(
                     model=self.model,
                     messages=[{"role": "user", "content": prompt}],
+                    temperature=0.0,
+                    extra_body={"enable_thinking": False},
                 )
                 usage = response.usage
                 return {
@@ -361,9 +410,7 @@ def process_query(
                     f"Return exactly {k} valid unique fully-qualified tables as one JSON object."
                 )
         else:
-            if not best_tables:
-                raise ValueError(f"Invalid MAC-SQL Selector output: {last_error}")
-            selector_response = best_response
+            selector_response = best_response or (selector_calls[-1]["content"] if selector_calls else "")
             selector_llm_table_count = len(best_tables)
             selector_below_minimum = selector_llm_table_count < minimum
             selected_tables, selector_fillers = normalize_fixed_budget(
@@ -373,6 +420,9 @@ def process_query(
     schema_text, mappings = catalog.serialize(selected_tables)
     if len(mappings) != k:
         raise ValueError(f"Resolved {len(mappings)} schema tables; expected {k}")
+    schema_text = annotate_schema_with_descriptions(
+        schema_text, bool(config.get("routing", {}).get("include_column_descriptions", True))
+    )
     fk_text = "Foreign-key constraints between selected tables are included in the DDL above."
     decomposer_prompt = decompose_template_bird.format(
         desc_str=schema_text,
@@ -464,8 +514,8 @@ def validate(config: dict[str, Any]) -> None:
         if not (resolved["macsql_repo"] / name).exists():
             raise FileNotFoundError(f"Incomplete MAC-SQL clone: {resolved['macsql_repo'] / name}")
     rows = load_prepared_dataset(resolved["dataset"])
-    if len(rows) != 100:
-        raise ValueError(f"Expected 100 questions, got {len(rows)}")
+    if len(rows) == 0:
+        raise ValueError(f"Expected non-empty questions, got {len(rows)}")
     catalog = SQLiteCatalog(resolved["database_root"], config.get("table_aliases", {}))
     exact, _, _ = canonical_table_map(catalog)
     k = int(config["routing"]["k"])

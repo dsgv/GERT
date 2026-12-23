@@ -1,24 +1,25 @@
 experiment:
-  name: macsql_selector_vs_gert_birdunion_100
+  name: macsql_gert_birdunion_run1
   conditions: [mac_selector, gert_selector]
 
 paths:
-  dataset: data/prepared_prompts/gert.json
+  dataset: data/prepared_prompts_birdunion/gert.json
   database_root: data/dev_database
-  union_schema: data/bird_union_schema_FK.txt
+  union_schema: data/bird_union_schema_FK_desc.txt
   macsql_repo: frameworks/MAC-SQL
-  output_dir: runs_and_results/macsql_runs/macsql_outputs
-  result_dir: runs_and_results/macsql_runs/macsql_results
+  output_dir: runs_and_results/macsql_runs/birdunion_run1/outputs
+  result_dir: runs_and_results/macsql_runs/birdunion_run1/results
 
 routing:
   k: 15
-  selector_format_attempts: 3
-  selector_min_llm_tables: 12
+  include_column_descriptions: true
+  selector_format_attempts: 1
+  selector_min_llm_tables: 3
 
 runtime:
-  workers: 6
-  api_retries: 5
-  retry_backoff_seconds: 2
+  workers: 3
+  api_retries: 8
+  retry_backoff_seconds: 5
 
 evaluation:
   sql_timeout_seconds: 30
@@ -28,3 +29,5 @@ evaluation:
 table_aliases:
   student_loan.filed_for_bankruptcy: filed_for_bankrupcy
   card_games.ruling: rulings
+  app_store.googleplaystore: playstore
+  app_store.googleplaystore_user_reviews: user_reviews

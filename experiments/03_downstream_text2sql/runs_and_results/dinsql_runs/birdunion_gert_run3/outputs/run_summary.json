@@ -1,0 +1,51 @@
+{
+  "protocol_version": "dinsql_gert_replaces_schema_linker_k15_v4",
+  "generated_at": "2026-12-21T21:08:03.542671+08:00",
+  "run_name": "bird227_desc_sf_t0_gert_direct_run3_rerun",
+  "output_dir": "runs_and_results\\dinsql_runs\\bird227_desc_sf_t0_gert_direct_run3_rerun\\outputs",
+  "model": "deepseek-ai/DeepSeek-V3.2",
+  "model_parameters": "temperature=0.0; enable_thinking=false",
+  "token_definition": "Provider-reported prompt + completion tokens across schema linking, classification, SQL generation, and self-correction",
+  "conditions": {
+    "gert_selector": {
+      "label": "DIN-SQL + GERT (ours)",
+      "completed_questions": 227,
+      "expected_questions": 227,
+      "complete": true,
+      "prompt_tokens": 4700469,
+      "completion_tokens": 252554,
+      "total_tokens": 4953023,
+      "avg_prompt_tokens_per_question": 20706.91189427313,
+      "avg_completion_tokens_per_question": 1112.5726872246696,
+      "avg_total_tokens_per_question": 21819.484581497796,
+      "avg_wall_time_seconds": 83.61487564845866,
+      "api_calls": 681,
+      "stage_usage": {
+        "schema_linking": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "avg_tokens_per_question": 0.0
+        },
+        "classification": {
+          "prompt_tokens": 1925776,
+          "completion_tokens": 62961,
+          "total_tokens": 1988737,
+          "avg_tokens_per_question": 8760.955947136565
+        },
+        "sql_generation": {
+          "prompt_tokens": 1577947,
+          "completion_tokens": 82491,
+          "total_tokens": 1660438,
+          "avg_tokens_per_question": 7314.704845814978
+        },
+        "self_correction": {
+          "prompt_tokens": 1196746,
+          "completion_tokens": 107102,
+          "total_tokens": 1303848,
+          "avg_tokens_per_question": 5743.823788546256
+        }
+      }
+    }
+  }
+}

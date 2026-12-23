@@ -12,11 +12,28 @@ import statistics
 import sys
 import time
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
+from threading import Lock
 from typing import Any, Iterable
 
 import yaml
-from dotenv import load_dotenv
+try:
+    from dotenv import load_dotenv
+except ImportError:
+    def load_dotenv(path: Path | str | None = None, **_kwargs: Any) -> bool:
+        if not path:
+            return False
+        p = Path(path)
+        if not p.is_file():
+            return False
+        for line in p.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            k, v = line.split("=", 1)
+            os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+        return True
 
 
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -29,17 +46,23 @@ ROUTING_CONDITIONS = (
     "cred_sql",
     "core_t",
     "linkalign",
+    "ppr_sql",
+    "hipporag2",
+    "rear",
     "gert",
 )
 CONDITION_ORDER = ("full", *ROUTING_CONDITIONS)
 CONDITION_LABELS = {
     "full": "Full Schema",
-    "dense": "SingleDPR (SGPT)",
+    "dense": "DR (BGE-M3)",
     "murre": "MURRE",
     "crush4sql": "Crush4SQL",
     "cred_sql": "CRED-SQL",
     "core_t": "CORE-T",
     "linkalign": "LinkAlign",
+    "ppr_sql": "PPR-SQL",
+    "hipporag2": "HippoRAG 2",
+    "rear": "REaR",
     "gert": "GERT",
 }
 
@@ -472,14 +495,15 @@ def generate_one(client: Any, config: dict[str, Any], prompt: str) -> dict[str, 
                 "model": generation["model"],
                 "messages": [{"role": "user", "content": prompt}],
             }
-            if "temperature" in generation and generation["temperature"] is not None:
-                call_kwargs["temperature"] = float(generation["temperature"])
+            call_kwargs["temperature"] = float(generation.get("temperature", 0.0) if generation.get("temperature") is not None else 0.0)
             if "top_p" in generation and generation["top_p"] is not None:
                 call_kwargs["top_p"] = float(generation["top_p"])
             if "max_output_tokens" in generation and generation["max_output_tokens"] is not None:
                 call_kwargs["max_tokens"] = int(generation["max_output_tokens"])
             if "seed" in generation and generation["seed"] is not None:
                 call_kwargs["seed"] = int(generation["seed"])
+            if "enable_thinking" in generation and generation["enable_thinking"] is not None:
+                call_kwargs["extra_body"] = {"enable_thinking": bool(generation["enable_thinking"])}
             response = client.chat.completions.create(**call_kwargs)
             elapsed_ms = (time.perf_counter() - started) * 1000
             content = response.choices[0].message.content or ""
@@ -522,11 +546,44 @@ def run_generation(
     question_id: int | None,
     resume: bool,
     db_id: str | None = None,
+    workers: int = 1,
 ) -> None:
     client = create_client(config)
     prepared_dir = resolve_path(config["paths"]["prepared_dir"])
     output_dir = resolve_path(config["paths"]["output_dir"])
     pricing = config.get("pricing")
+    write_lock = Lock()
+
+    def _process_one(condition: str, item: dict[str, Any]) -> dict[str, Any]:
+        qid = int(item["question_id"])
+        generated = generate_one(client, config, item["prompt"])
+        result = {
+            "question_id": qid,
+            "db_id": item["db_id"],
+            "condition": condition,
+            "model": config["generation"]["model"],
+            "temperature": float(config["generation"].get("temperature", 0.0) if config["generation"].get("temperature") is not None else 0.0),
+            "top_p": config["generation"].get("top_p", "service_default"),
+            "max_output_tokens": config["generation"].get("max_output_tokens", "service_default"),
+            "schema_chars": len(item["schema_text"]),
+            **generated,
+        }
+        if pricing and "input_per_million_tokens" in pricing and "output_per_million_tokens" in pricing:
+            input_cost = generated["prompt_tokens"] / 1_000_000 * float(
+                pricing["input_per_million_tokens"]
+            )
+            output_cost = generated["completion_tokens"] / 1_000_000 * float(
+                pricing["output_per_million_tokens"]
+            )
+            result.update(
+                {
+                    "cost_currency": pricing.get("currency", "CNY"),
+                    "input_cost": input_cost,
+                    "output_cost": output_cost,
+                    "total_cost": input_cost + output_cost,
+                }
+            )
+        return result
 
     for condition in conditions:
         prepared_path = prepared_dir / f"{condition}.json"
@@ -544,40 +601,28 @@ def run_generation(
         if not resume and output_path.exists():
             output_path.unlink()
 
-        for position, item in enumerate(queries, 1):
-            qid = int(item["question_id"])
-            if qid in completed:
-                print(f"[{condition} {position}/{len(queries)}] qid={qid} already complete")
-                continue
-            print(f"[{condition} {position}/{len(queries)}] qid={qid} generating")
-            generated = generate_one(client, config, item["prompt"])
-            result = {
-                "question_id": qid,
-                "db_id": item["db_id"],
-                "condition": condition,
-                "model": config["generation"]["model"],
-                "temperature": config["generation"].get("temperature", "service_default"),
-                "top_p": config["generation"].get("top_p", "service_default"),
-                "max_output_tokens": config["generation"].get("max_output_tokens", "service_default"),
-                "schema_chars": len(item["schema_text"]),
-                **generated,
-            }
-            if pricing and "input_per_million_tokens" in pricing and "output_per_million_tokens" in pricing:
-                input_cost = generated["prompt_tokens"] / 1_000_000 * float(
-                    pricing["input_per_million_tokens"]
-                )
-                output_cost = generated["completion_tokens"] / 1_000_000 * float(
-                    pricing["output_per_million_tokens"]
-                )
-                result.update(
-                    {
-                        "cost_currency": pricing.get("currency", "CNY"),
-                        "input_cost": input_cost,
-                        "output_cost": output_cost,
-                        "total_cost": input_cost + output_cost,
-                    }
-                )
-            append_jsonl(output_path, result)
+        pending = [item for item in queries if int(item["question_id"]) not in completed]
+        print(f"[{condition}] total={len(queries)}, done={len(queries)-len(pending)}, pending={len(pending)}, workers={workers}", flush=True)
+        if not pending:
+            continue
+
+        if workers <= 1:
+            for position, item in enumerate(pending, 1):
+                qid = int(item["question_id"])
+                print(f"[{condition} {position}/{len(pending)}] qid={qid} generating", flush=True)
+                result = _process_one(condition, item)
+                append_jsonl(output_path, result)
+        else:
+            done_cnt = 0
+            with ThreadPoolExecutor(max_workers=workers) as pool:
+                futs = {pool.submit(_process_one, condition, item): int(item["question_id"]) for item in pending}
+                for fut in as_completed(futs):
+                    result = fut.result()
+                    with write_lock:
+                        append_jsonl(output_path, result)
+                        done_cnt += 1
+                        if done_cnt % 20 == 0 or done_cnt == len(pending):
+                            print(f"[{condition}] {done_cnt}/{len(pending)} done (last qid={result['question_id']}, status={result['api_status']})", flush=True)
 
 
 def inspect_prompt(config: dict[str, Any], condition: str, question_id: int) -> None:
@@ -611,6 +656,14 @@ def parse_read_only_sql(sql: str) -> tuple[bool, str | None, str | None]:
         except TypeError:
             normalized = expression.sql(dialect="sqlite", pretty=False).lower()
         return True, normalized, None
+    except ImportError:
+        cleaned = sql.strip().rstrip(";").strip()
+        upper = cleaned.upper()
+        if re.search(r"\b(INSERT|UPDATE|DELETE|CREATE|DROP|ALTER)\b", upper):
+            return False, "NON_READ_ONLY_SQL", "write/DDL statement is not allowed"
+        if not re.search(r"\bSELECT\b", upper):
+            return False, "NON_QUERY_SQL", "statement does not contain SELECT"
+        return True, re.sub(r"\s+", " ", cleaned).lower(), None
     except Exception as exc:
         return False, "SQL_PARSE_ERROR", f"{type(exc).__name__}: {exc}"
 
@@ -938,6 +991,8 @@ def build_parser() -> argparse.ArgumentParser:
     run_parser.add_argument("--question-id", type=int)
     run_parser.add_argument("--db-id", help="Restrict to one database (e.g. student_club)")
     run_parser.add_argument("--no-resume", action="store_true")
+    run_parser.add_argument("--workers", type=int, default=1, help="Concurrent API workers")
+    run_parser.add_argument("--prepared-dir", type=Path, help="Override prepared_prompts directory")
     run_parser.add_argument(
         "--output-dir", type=Path,
         help="Override outputs directory (relative paths are based on the project root)",
@@ -947,6 +1002,7 @@ def build_parser() -> argparse.ArgumentParser:
     evaluate_parser.add_argument("--conditions", nargs="+")
     evaluate_parser.add_argument("--limit", type=int, help="Evaluate only the first N prepared queries")
     evaluate_parser.add_argument("--db-id", help="Restrict to one database (e.g. student_club)")
+    evaluate_parser.add_argument("--prepared-dir", type=Path, help="Override prepared_prompts directory")
     evaluate_parser.add_argument(
         "--output-dir", type=Path,
         help="Read generations from another outputs directory",
@@ -962,6 +1018,8 @@ def main() -> None:
     parser = build_parser()
     args = parser.parse_args()
     config = load_config(args.config.resolve())
+    if getattr(args, "prepared_dir", None) is not None:
+        config["paths"]["prepared_dir"] = str(args.prepared_dir)
     if getattr(args, "output_dir", None) is not None:
         config["paths"]["output_dir"] = str(args.output_dir)
     if getattr(args, "result_dir", None) is not None:
@@ -980,6 +1038,7 @@ def main() -> None:
             args.question_id,
             not args.no_resume,
             args.db_id,
+            workers=args.workers,
         )
     elif args.command == "evaluate":
         evaluate(config, selected_conditions(config, args.conditions), args.limit, args.db_id)

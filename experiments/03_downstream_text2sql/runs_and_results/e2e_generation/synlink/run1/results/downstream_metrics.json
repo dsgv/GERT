@@ -1,0 +1,79 @@
+{
+  "experiment": {
+    "name": "synlink_3plus_728_text2sql",
+    "conditions": [
+      "gert",
+      "linkalign",
+      "core_t",
+      "ppr_sql",
+      "murre",
+      "cred_sql",
+      "crush4sql",
+      "dense",
+      "hipporag2"
+    ]
+  },
+  "generation": {
+    "model": "deepseek-ai/DeepSeek-V3.2",
+    "api_base": "https://api.siliconflow.cn/v1",
+    "enable_thinking": false,
+    "temperature": 0.0,
+    "timeout_seconds": 120,
+    "api_retries": 3,
+    "retry_backoff_seconds": 2
+  },
+  "metrics": {
+    "gert": {
+      "n": 728,
+      "execution_accuracy": 0.6813186813186813,
+      "context_reduction": 0.0,
+      "avg_total_tokens": 3298.2678571428573
+    },
+    "linkalign": {
+      "n": 728,
+      "execution_accuracy": 0.6208791208791209,
+      "context_reduction": 0.0,
+      "avg_total_tokens": 3229.929945054945
+    },
+    "core_t": {
+      "n": 728,
+      "execution_accuracy": 0.6771978021978022,
+      "context_reduction": 0.0,
+      "avg_total_tokens": 3187.660714285714
+    },
+    "ppr_sql": {
+      "n": 728,
+      "execution_accuracy": 0.6991758241758241,
+      "context_reduction": 0.0,
+      "avg_total_tokens": 3609.103021978022
+    },
+    "murre": {
+      "n": 728,
+      "execution_accuracy": 0.6456043956043956,
+      "context_reduction": 0.0,
+      "avg_total_tokens": 3308.2225274725274
+    },
+    "cred_sql": {
+      "n": 728,
+      "execution_accuracy": 0.5975274725274725,
+      "context_reduction": 0.0,
+      "avg_total_tokens": 3169.837912087912
+    },
+    "crush4sql": {
+      "n": 728,
+      "execution_accuracy": 0.5082417582417582,
+      "context_reduction": 0.0,
+      "avg_total_tokens": 3314.870879120879
+    },
+    "hipporag2": {
+      "n": 728,
+      "execution_accuracy": 0.6483516483516484,
+      "context_reduction": 0.0,
+      "avg_total_tokens": 3365.910714285714
+    }
+  },
+  "notes": [
+    "Predicted SQL is executed on the sample's recorded db_id; database selection is not evaluated.",
+    "Latency excludes the already-completed schema-routing stage."
+  ]
+}

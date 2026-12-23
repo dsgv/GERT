@@ -1,0 +1,33 @@
+{
+  "experiment": {
+    "name": "macsql_gert_bird227_desc_sf_t0",
+    "conditions": [
+      "mac_selector",
+      "gert_selector"
+    ]
+  },
+  "protocol": {
+    "protocol_version": "macsql_selector_vs_frozen_gert_k15_v2",
+    "k": 15,
+    "full_schema_chars": 502928,
+    "primary_total_tokens": "Full pipeline: Selector + Decomposer + optional Refiner for MAC; Decomposer + optional Refiner for frozen GERT",
+    "context_reduction": "End-to-end: zero for MAC because its Selector reads the full union schema; GERT is measured against the full union schema",
+    "gert_routing_cost": "Excluded because GERT predictions are frozen inputs",
+    "model_parameters": "Provider defaults; no sampling parameters sent",
+    "selector_db_id": "Gold db_id hidden; used only for SQLite execution/evaluation"
+  },
+  "metrics": {
+    "mac_selector": {
+      "n": 227,
+      "execution_accuracy": 0.3524229074889868,
+      "context_reduction": 0.0,
+      "avg_pipeline_tokens": 138088.2026431718
+    },
+    "gert_selector": {
+      "n": 227,
+      "execution_accuracy": 0.3788546255506608,
+      "context_reduction": 0.9686719592095123,
+      "avg_pipeline_tokens": 6983.9471365638765
+    }
+  }
+}

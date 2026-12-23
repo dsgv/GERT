@@ -30,7 +30,7 @@ def load_series(pattern: str, condition: str, ex_key: str, token_key: str):
 
 SERIES = [
     ("Zero-shot", "Full Schema", "e2e_generation/core_baseline_runs/run{run}/results/downstream_metrics.json", "full", "execution_accuracy", "avg_total_tokens"),
-    ("Zero-shot", "DR (SGPT)", "e2e_generation/core_baseline_runs/run{run}/results/downstream_metrics.json", "dense", "execution_accuracy", "avg_total_tokens"),
+    ("Zero-shot", "DR (BGE-M3)", "e2e_generation/core_baseline_runs/run{run}/results/downstream_metrics.json", "dense", "execution_accuracy", "avg_total_tokens"),
     ("Zero-shot", "CRED-SQL", "e2e_generation/added_baseline_runs/run{run}/results/downstream_metrics.json", "cred_sql", "execution_accuracy", "avg_total_tokens"),
     ("Zero-shot", "MURRE", "e2e_generation/core_baseline_runs/run{run}/results/downstream_metrics.json", "murre", "execution_accuracy", "avg_total_tokens"),
     ("Zero-shot", "CRUSH4SQL", "e2e_generation/added_baseline_runs/run{run}/results/downstream_metrics.json", "crush4sql", "execution_accuracy", "avg_total_tokens"),

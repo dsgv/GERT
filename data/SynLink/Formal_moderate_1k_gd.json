@@ -196,17 +196,6 @@
     "db_id": "stock_market_data_and_predictive_analysis",
     "sql_complexity": "Moderate",
     "question_style": "Formal",
-    "question": "What is the average confidence score of predictions made by the LSTM model for stock ID 0 between January 1st, 2023, and May 31st, 2023?",
-    "external_knowledge": "",
-    "sql": "SELECT AVG(confidence_score) AS avg_confidence_score\nFROM predictions\nWHERE model_name = 'LSTM' AND stock_id = 0 AND prediction_date BETWEEN '2023-01-01' AND '2023-05-31';",
-    "gold_schema": [
-      "stock_market_data_and_predictive_analysis.predictions"
-    ]
-  },
-  {
-    "db_id": "stock_market_data_and_predictive_analysis",
-    "sql_complexity": "Moderate",
-    "question_style": "Formal",
     "question": "Find the ticker symbols, company names, predicted prices, and model names for stocks predicted on '2023-05-01' using models with an accuracy greater than 0.90, and return the results sorted by predicted price in descending order.",
     "external_knowledge": "",
     "sql": "SELECT s.ticker, s.company_name, p.predicted_price, p.model_name\nFROM predictions p\nJOIN stocks s ON p.stock_id = s.stock_id\nJOIN models m ON p.model_name = m.model_name\nWHERE m.accuracy > 0.90\nAND p.prediction_date = '2023-05-01'\nORDER BY p.predicted_price DESC;",
@@ -292,17 +281,6 @@
     "gold_schema": [
       "statistical_analysis_of_event_rates_in_populations.event_bins",
       "statistical_analysis_of_event_rates_in_populations.event_statistics",
-      "statistical_analysis_of_event_rates_in_populations.event_access_logs"
-    ]
-  },
-  {
-    "db_id": "statistical_analysis_of_event_rates_in_populations",
-    "sql_complexity": "Moderate",
-    "question_style": "Formal",
-    "question": "Find the event bins that have been accessed by more than one unique user, along with the number of unique users who accessed these bins and the total number of times these bins were accessed (both viewed and downloaded), for accesses that occurred between January 1st, 2023, and January 1st, 2024.",
-    "external_knowledge": "",
-    "sql": "SELECT \n    ea.bin_id,\n    COUNT(DISTINCT ea.user_id) AS total_users,\n    COUNT(ea.access_id) AS total_accesses\nFROM \n    event_access_logs ea\nWHERE \n    ea.access_timestamp >= '2023-01-01T00:00:00' AND ea.access_timestamp < '2024-01-01T00:00:00'\nGROUP BY \n    ea.bin_id\nHAVING \n    COUNT(DISTINCT ea.user_id) > 1;",
-    "gold_schema": [
       "statistical_analysis_of_event_rates_in_populations.event_access_logs"
     ]
   },
@@ -671,17 +649,6 @@
       "history_of_fisheries_science_and_notable_contributors.contributors",
       "history_of_fisheries_science_and_notable_contributors.contributions",
       "history_of_fisheries_science_and_notable_contributors.contribution_historia"
-    ]
-  },
-  {
-    "db_id": "history_of_fisheries_science_and_notable_contributors",
-    "sql_complexity": "Moderate",
-    "question_style": "Formal",
-    "question": "What is the average number of contributions made by each contributor?",
-    "external_knowledge": "",
-    "sql": "SELECT AVG(contributions_count) AS avg_contributions_per_contributor\nFROM (\n    SELECT COUNT(c.contribution_id) AS contributions_count\n    FROM contributions c\n    GROUP BY c.contributor_id\n) AS contributions_summary;",
-    "gold_schema": [
-      "history_of_fisheries_science_and_notable_contributors.contributions"
     ]
   },
   {
@@ -1578,17 +1545,6 @@
     "db_id": "game_score_tracking_and_analysis",
     "sql_complexity": "Moderate",
     "question_style": "Formal",
-    "question": "Find the average total score for each challenge where the total score is greater than 200, and the challenge's average total score is greater than 250.",
-    "external_knowledge": "",
-    "sql": "WITH ChallengeScores AS (\n    SELECT\n        'Barbarian at ATM' AS challenge_name,\n        AVG(tot_score) AS average_total_score\n    FROM game_scores\n    WHERE barbarian_at_atm > 200\n    UNION ALL\n    SELECT\n        'Builders at Construction Site' AS challenge_name,\n        AVG(tot_score) AS average_total_score\n    FROM game_scores\n    WHERE builders_at_construction_site > 200\n    UNION ALL\n    SELECT\n        'Calculate Triangles' AS challenge_name,\n        AVG(tot_score) AS average_total_score\n    FROM game_scores\n    WHERE calculate_triangles > 200\n    UNION ALL\n    SELECT\n        'Cool and JD' AS challenge_name,\n        AVG(tot_score) AS average_total_score\n    FROM game_scores\n    WHERE cool_and_jd > 200\n    UNION ALL\n    SELECT\n        'Pekka in Maze' AS challenge_name,\n        AVG(tot_score) AS average_total_score\n    FROM game_scores\n    WHERE pekka_in_maze > 200\n)\nSELECT challenge_name, average_total_score\nFROM ChallengeScores\nWHERE average_total_score > 250;",
-    "gold_schema": [
-      "game_score_tracking_and_analysis.game_scores"
-    ]
-  },
-  {
-    "db_id": "game_score_tracking_and_analysis",
-    "sql_complexity": "Moderate",
-    "question_style": "Formal",
     "question": "Find the IDs of users who have achieved a score of 100 or more in the 'Barbarian at ATM' challenge, played on a Samsung device, and have played the '1.2.0' game version.",
     "external_knowledge": "",
     "sql": "SELECT DISTINCT u.user_id\nFROM game_scores gs\nJOIN users u ON gs.user_id = u.user_id\nJOIN user_versions uv ON u.user_id = uv.user_id\nWHERE gs.barbarian_at_atm >= 100\n  AND gs.device_name = 'Samsung'\n  AND uv.version_name = '1.2.0';",
@@ -1863,17 +1819,6 @@
     "sql": "SELECT p.partner_id, AVG(pp.metric_value) AS average_sales\nFROM partners p\nJOIN partner_performance pp ON p.partner_id = pp.partner_id\nWHERE pp.metric_name = 'sales'\nGROUP BY p.partner_id\nHAVING AVG(pp.metric_value) > 1000.0;",
     "gold_schema": [
       "partner_and_customer_relationship_management.partners",
-      "partner_and_customer_relationship_management.partner_performance"
-    ]
-  },
-  {
-    "db_id": "partner_and_customer_relationship_management",
-    "sql_complexity": "Moderate",
-    "question_style": "Formal",
-    "question": "What is the total sales across all partners?",
-    "external_knowledge": "",
-    "sql": "SELECT SUM(metric_value) AS total_sales\nFROM partner_performance\nWHERE metric_name = 'sales';",
-    "gold_schema": [
       "partner_and_customer_relationship_management.partner_performance"
     ]
   },
@@ -2246,17 +2191,6 @@
     "gold_schema": [
       "emergency_response_and_incident_management.incidents",
       "emergency_response_and_incident_management.incident_responses"
-    ]
-  },
-  {
-    "db_id": "emergency_response_and_incident_management",
-    "sql_complexity": "Moderate",
-    "question_style": "Formal",
-    "question": "What are the final priorities, their corresponding total calls, and average delays for calls with a priority greater than 0 and non-null delay, grouped by final priority and having more than 5 calls, ordered by final priority?",
-    "external_knowledge": "",
-    "sql": "SELECT \n    c.final_priority AS final_priority,\n    COUNT(c.call_number) AS total_calls,\n    AVG(c.delay) AS average_delay\nFROM \n    calls c\nWHERE \n    c.priority > 0 AND c.delay IS NOT NULL\nGROUP BY \n    c.final_priority\nHAVING \n    COUNT(c.call_number) > 5\nORDER BY \n    c.final_priority;",
-    "gold_schema": [
-      "emergency_response_and_incident_management.calls"
     ]
   },
   {
@@ -3197,17 +3131,6 @@
     "db_id": "bicycle_trip_data_analysis_and_user_behavior_tracking",
     "sql_complexity": "Moderate",
     "question_style": "Formal",
-    "question": "What is the total number of trips made by all users?",
-    "external_knowledge": "",
-    "sql": "SELECT COUNT(trip_id) AS total_trips\nFROM trips;",
-    "gold_schema": [
-      "bicycle_trip_data_analysis_and_user_behavior_tracking.trips"
-    ]
-  },
-  {
-    "db_id": "bicycle_trip_data_analysis_and_user_behavior_tracking",
-    "sql_complexity": "Moderate",
-    "question_style": "Formal",
     "question": "What are the names of the bike stations, models of the bikes used, total number of trips taken, average trip duration, and total distance covered by the bikes that underwent maintenance in the last month, for the stations with more than five trips, ordered by the total distance covered in descending order?",
     "external_knowledge": "",
     "sql": "SELECT \n    s.station_name, \n    b.model, \n    COUNT(t.trip_id) AS total_trips, \n    AVG(t.duration) AS avg_trip_duration,\n    SUM(t.route_distance) AS total_distance_covered\nFROM \n    trips t\nJOIN \n    stations s ON t.start_station_id = s.station_id\nJOIN \n    bikes b ON t.bike_id = b.bike_id\nWHERE \n    b.bike_id IN (\n        SELECT bike_id \n        FROM maintenance_records \n        WHERE maintenance_date >= DATE('now', '-1 month')\n    )\nGROUP BY \n    s.station_name, b.model\nHAVING \n    COUNT(t.trip_id) > 5\nORDER BY \n    total_distance_covered DESC;",
@@ -3761,17 +3684,6 @@
     "db_id": "apparel_size_measurement_and_inventory_tracking",
     "sql_complexity": "Moderate",
     "question_style": "Formal",
-    "question": "Find the total number of customers who have placed more than one order.",
-    "external_knowledge": "",
-    "sql": "SELECT COUNT(DISTINCT customer_id) AS total_customers_with_multiple_orders\nFROM orders\nGROUP BY customer_id\nHAVING COUNT(order_id) > 1;",
-    "gold_schema": [
-      "apparel_size_measurement_and_inventory_tracking.orders"
-    ]
-  },
-  {
-    "db_id": "apparel_size_measurement_and_inventory_tracking",
-    "sql_complexity": "Moderate",
-    "question_style": "Formal",
     "question": "What is the average quantity available for each product in the inventory that has never been returned?",
     "external_knowledge": "",
     "sql": "SELECT p.product_name, AVG(i.quantity_available) AS avg_quantity\nFROM products p\nJOIN inventory i ON p.product_id = i.product_id\nLEFT JOIN returns r ON p.product_id = r.product_id\nWHERE r.product_id IS NULL \nGROUP BY p.product_id, p.product_name;",
@@ -4006,17 +3918,6 @@
     "db_id": "digital_advertising_and_campaign_management",
     "sql_complexity": "Moderate",
     "question_style": "Formal",
-    "question": "Find the campaign IDs and the number of unique users who have provided a rating of 3 or higher for each campaign, but only for campaigns with feedback from more than one unique user.",
-    "external_knowledge": "",
-    "sql": "SELECT \n    cf.campaign_id, \n    COUNT(DISTINCT cf.user_id) AS unique_feedback_users\nFROM \n    campaign_feedback cf\nWHERE \n    cf.rating >= 3\nGROUP BY \n    cf.campaign_id\nHAVING \n    COUNT(DISTINCT cf.user_id) > 1;",
-    "gold_schema": [
-      "digital_advertising_and_campaign_management.campaign_feedback"
-    ]
-  },
-  {
-    "db_id": "digital_advertising_and_campaign_management",
-    "sql_complexity": "Moderate",
-    "question_style": "Formal",
     "question": "Find the company names and their average cost per conversion for campaigns with a rating of 4 or higher, excluding campaigns with missing cost per conversion data, and only include companies with at least one campaign.",
     "external_knowledge": "",
     "sql": "SELECT c.company_name,\n       AVG(pm.cost_per_conversion) AS average_cost_per_conversion\nFROM campaigns c\nJOIN performance_metrics pm ON c.campaign_id = pm.campaign_id\nJOIN campaign_feedback cf ON c.campaign_id = cf.campaign_id\nWHERE pm.cost_per_conversion IS NOT NULL\n  AND cf.rating >= 4\nGROUP BY c.company_name\nHAVING COUNT(c.campaign_id) > 0;",
@@ -4136,17 +4037,6 @@
     "db_id": "economic_recovery_and_financial_analysis",
     "sql_complexity": "Moderate",
     "question_style": "Formal",
-    "question": "Find the average depth of economic decline per country caused by the COVID-19 pandemic, considering only countries with high data reliability and more than one recorded economic cycle, and return the results ordered from the country with the highest average economic decline to the lowest.",
-    "external_knowledge": "",
-    "sql": "SELECT e.country_code, AVG(e.depth) AS average_depth\nFROM economic_cycles e\nWHERE e.cause = 'COVID-19 pandemic'\n  AND e.data_reliability >= 4\nGROUP BY e.country_code\nHAVING COUNT(e.cycle_id) > 1\nORDER BY average_depth DESC;",
-    "gold_schema": [
-      "economic_recovery_and_financial_analysis.economic_cycles"
-    ]
-  },
-  {
-    "db_id": "economic_recovery_and_financial_analysis",
-    "sql_complexity": "Moderate",
-    "question_style": "Formal",
     "question": "Find the cycle IDs and corresponding notes for economic cycles with an unemployment rate change greater than 2.0, where the user has either write or full access.",
     "external_knowledge": "",
     "sql": "SELECT e.cycle_id, c.notes\nFROM economic_cycles e\nJOIN user_access ua ON e.cycle_id = ua.cycle_id\nJOIN collaboration c ON e.cycle_id = c.cycle_id\nWHERE e.unemployment_rate_change > 2.0\nAND ua.access_level IN ('write', 'full');",
@@ -4179,28 +4069,6 @@
       "financial_transaction_tracking_and_management.transactions",
       "financial_transaction_tracking_and_management.accounts",
       "financial_transaction_tracking_and_management.audit_logs"
-    ]
-  },
-  {
-    "db_id": "financial_transaction_tracking_and_management",
-    "sql_complexity": "Moderate",
-    "question_style": "Formal",
-    "question": "Find the number of transactions with a status of 'Pending' or 'Completed' that occurred on October 1st, 2023, for each account that has at least one transaction on this date.",
-    "external_knowledge": "",
-    "sql": "SELECT t.from_account, COUNT(t.transaction_id) AS transaction_count\nFROM transactions t\nWHERE t.status IN ('Pending', 'Completed')\n  AND t.transaction_date LIKE '2023-10-01%'\nGROUP BY t.from_account\nHAVING COUNT(t.transaction_id) > 0;",
-    "gold_schema": [
-      "financial_transaction_tracking_and_management.transactions"
-    ]
-  },
-  {
-    "db_id": "financial_transaction_tracking_and_management",
-    "sql_complexity": "Moderate",
-    "question_style": "Formal",
-    "question": "Find the total amount sent and the total amount received for all transactions that were completed using PayPal as the payment gateway, excluding any transactions with zero amount sent or received.",
-    "external_knowledge": "",
-    "sql": "SELECT \n    SUM(amount_sent) AS total_amount_sent,\n    SUM(amount_received) AS total_amount_received\nFROM \n    transactions\nWHERE \n    status = 'Completed'\n    AND payment_gateway = 'PayPal'\n    AND amount_sent > 0\n    AND amount_received > 0;",
-    "gold_schema": [
-      "financial_transaction_tracking_and_management.transactions"
     ]
   },
   {
@@ -5584,72 +5452,6 @@
     ]
   },
   {
-    "db_id": "fantasy_football_player_statistics_687237",
-    "sql_complexity": "Moderate",
-    "question_style": "Formal",
-    "question": "Find the average fantasy points per game for healthy players in each position who have played more than 10 games, but only include positions with an average of more than 10 fantasy points per game.",
-    "external_knowledge": "",
-    "sql": "SELECT \n    position, \n    AVG(fantasy_points / games) AS avg_fantasy_points_per_game\nFROM \n    player_statistics\nWHERE \n    games > 10 \n    AND injury_status = 'Healthy'\nGROUP BY \n    position\nHAVING \n    AVG(fantasy_points / games) > 10;",
-    "gold_schema": [
-      "fantasy_football_player_statistics_687237.player_statistics"
-    ]
-  },
-  {
-    "db_id": "fantasy_football_player_statistics_687237",
-    "sql_complexity": "Moderate",
-    "question_style": "Formal",
-    "question": "Find the name of the top quarterback with the highest average fantasy points per game, considering only those who have played more than 5 games, have a utility percentage greater than 50, and rank among the top 30% of quarterbacks in their position.",
-    "external_knowledge": "",
-    "sql": "SELECT player_name\nFROM (\n    SELECT player_name, AVG(fantasy_points) / games AS avg_fantasy_points_per_game,\n           PERCENT_RANK() OVER (ORDER BY AVG(fantasy_points) / games DESC) as pr\n    FROM player_statistics\n    WHERE position = 'QB' AND games > 5 AND util_pct > 50\n    GROUP BY player_name\n) AS subquery\nWHERE pr <= 0.3\nORDER BY avg_fantasy_points_per_game DESC\nLIMIT 1;",
-    "gold_schema": [
-      "fantasy_football_player_statistics_687237.player_statistics"
-    ]
-  },
-  {
-    "db_id": "fantasy_football_player_statistics_687237",
-    "sql_complexity": "Moderate",
-    "question_style": "Formal",
-    "question": "What are the average fantasy points scored per 100 snaps for healthy players, grouped by team and fantasy position, for teams with more than one healthy player, listed in descending order by average points?",
-    "external_knowledge": "",
-    "sql": "SELECT \n    team, \n    fantasy_position, \n    AVG(points_per_100_snaps) AS avg_points_per_100_snaps\nFROM \n    player_statistics\nWHERE \n    injury_status = 'Healthy'\nGROUP BY \n    team, \n    fantasy_position\nHAVING \n    COUNT(player_id) > 1\nORDER BY \n    avg_points_per_100_snaps DESC;",
-    "gold_schema": [
-      "fantasy_football_player_statistics_687237.player_statistics"
-    ]
-  },
-  {
-    "db_id": "fantasy_football_player_statistics_687237",
-    "sql_complexity": "Moderate",
-    "question_style": "Formal",
-    "question": "Find the names and teams of healthy quarterbacks who played more than 5 games in the 2019 season and have an average fantasy points score higher than the overall average fantasy points scored by quarterbacks in that season.",
-    "external_knowledge": "",
-    "sql": "SELECT ps.player_name, ps.team\nFROM player_statistics ps\nWHERE ps.position = 'QB'\n  AND ps.year = 2019\n  AND ps.games > 5\n  AND ps.injury_status = 'Healthy'\nGROUP BY ps.player_name, ps.team\nHAVING AVG(ps.fantasy_points) > (\n    SELECT AVG(fantasy_points)\n    FROM player_statistics\n    WHERE position = 'QB'\n      AND year = 2019\n);",
-    "gold_schema": [
-      "fantasy_football_player_statistics_687237.player_statistics"
-    ]
-  },
-  {
-    "db_id": "fantasy_football_player_statistics_687237",
-    "sql_complexity": "Moderate",
-    "question_style": "Formal",
-    "question": "Find the name of the wide receiver with at least 10 years of NFL experience who has achieved the highest fantasy points per 100 snaps.",
-    "external_knowledge": "",
-    "sql": "SELECT \n    ps.player_name\nFROM \n    player_statistics ps\nWHERE \n    ps.player_experience >= 10\n    AND ps.position = 'WR'\n    AND ps.points_per_100_snaps = (\n        SELECT \n            MAX(ps2.points_per_100_snaps)\n        FROM \n            player_statistics ps2\n        WHERE \n            ps2.player_experience >= 10\n            AND ps2.position = 'WR'\n    );",
-    "gold_schema": [
-      "fantasy_football_player_statistics_687237.player_statistics"
-    ]
-  },
-  {
-    "db_id": "fantasy_football_player_statistics_687237",
-    "sql_complexity": "Moderate",
-    "question_style": "Formal",
-    "question": "Find the name of the player with the highest average fantasy points scored per 100 snaps, considering only players who have played at least 500 snaps in more than one game.",
-    "external_knowledge": "",
-    "sql": "SELECT player_name\nFROM (\n    SELECT player_name, AVG(points_per_100_snaps) AS avg_points_per_100_snaps\n    FROM player_statistics\n    WHERE snaps >= 500 AND games > 1\n    GROUP BY player_name\n) AS subquery\nORDER BY avg_points_per_100_snaps DESC\nLIMIT 1;",
-    "gold_schema": [
-      "fantasy_football_player_statistics_687237.player_statistics"
-    ]
-  },
-  {
     "db_id": "pathfinding_and_terrain_analysis_in_virtual_environments",
     "sql_complexity": "Moderate",
     "question_style": "Formal",
@@ -6364,17 +6166,6 @@
     "db_id": "election_data_management_and_reporting",
     "sql_complexity": "Moderate",
     "question_style": "Formal",
-    "question": "What is the total number of votes cast for Warner in the 2022 election?",
-    "external_knowledge": "",
-    "sql": "SELECT SUM(results_warnerm) AS total_votes_for_warner\nFROM election_results\nWHERE election_year = '2022';",
-    "gold_schema": [
-      "election_data_management_and_reporting.election_results"
-    ]
-  },
-  {
-    "db_id": "election_data_management_and_reporting",
-    "sql_complexity": "Moderate",
-    "question_style": "Formal",
     "question": "Return the names of counties and the total number of votes cast for Warner in each county where Warner received more than 0 votes.",
     "external_knowledge": "",
     "sql": "SELECT c.name AS county_name, SUM(e.results_warnerm) AS total_warner_votes\nFROM counties c\nJOIN election_results e ON c.fips = e.fips\nGROUP BY c.name, c.fips\nHAVING SUM(e.results_warnerm) > 0;",
@@ -6810,17 +6601,6 @@
       "software_quality_assurance_and_testing_management.test_defects",
       "software_quality_assurance_and_testing_management.test_cases",
       "software_quality_assurance_and_testing_management.projects"
-    ]
-  },
-  {
-    "db_id": "software_quality_assurance_and_testing_management",
-    "sql_complexity": "Moderate",
-    "question_style": "Formal",
-    "question": "Find the test case IDs, defect severities, and test environments for test cases that have more than one 'Critical' or 'Major' severity defect reported in the year 2023 and have been resolved.",
-    "external_knowledge": "",
-    "sql": "SELECT \n    td.test_id AS test_case_id, \n    td.severity,\n    td.test_environment\nFROM \n    test_defects td\nWHERE \n    td.status = 'Resolved' AND \n    td.severity IN ('Critical', 'Major') AND\n    td.reported_date BETWEEN '2023-01-01' AND '2023-12-31'\nGROUP BY \n    td.test_id, \n    td.severity, \n    td.test_environment\nHAVING \n    COUNT(td.defect_id) > 1;",
-    "gold_schema": [
-      "software_quality_assurance_and_testing_management.test_defects"
     ]
   },
   {
@@ -7367,17 +7147,6 @@
     "db_id": "customer_relationship_management__crm__for_a_regional_business",
     "sql_complexity": "Moderate",
     "question_style": "Formal",
-    "question": "Find the names of corporate customers who have spent more than $1000 and have an average loyalty point accumulation higher than 100, and return their average loyalty points in descending order.",
-    "external_knowledge": "",
-    "sql": "SELECT c.customer_name, AVG(c.loyalty_points) AS avg_loyalty_points\nFROM customers c\nWHERE c.customer_segment = 'CORPORATE' AND c.total_spent > 1000\nGROUP BY c.customer_name\nHAVING AVG(c.loyalty_points) > 100\nORDER BY avg_loyalty_points DESC;",
-    "gold_schema": [
-      "customer_relationship_management__crm__for_a_regional_business.customers"
-    ]
-  },
-  {
-    "db_id": "customer_relationship_management__crm__for_a_regional_business",
-    "sql_complexity": "Moderate",
-    "question_style": "Formal",
     "question": "Find the names and preferred contact methods of customers who have made more than one purchase, along with the total amount they have spent, and return the results in descending order of total amount spent.",
     "external_knowledge": "",
     "sql": "SELECT c.customer_name, c.preferred_contact_method, SUM(p.total_amount) AS total_spent\nFROM customers c\nJOIN purchases p ON c.cust_id = p.cust_id\nGROUP BY c.cust_id, c.customer_name, c.preferred_contact_method\nHAVING COUNT(p.purchase_id) > 1\nORDER BY total_spent DESC;",
@@ -7646,17 +7415,6 @@
       "cryptocurrency_market_analysis_447567.volatility_history",
       "cryptocurrency_market_analysis_447567.market_cap_history",
       "cryptocurrency_market_analysis_447567.cryptocurrencies"
-    ]
-  },
-  {
-    "db_id": "cryptocurrency_market_analysis_447567",
-    "sql_complexity": "Moderate",
-    "question_style": "Formal",
-    "question": "What is the average opening price of the cryptocurrency with ID 1 in the year 2023, given that there are at least 90 days of price data available?",
-    "external_knowledge": "",
-    "sql": "SELECT \n    AVG(hp.open_price) AS average_open_price\nFROM \n    historical_prices hp\nWHERE \n    hp.crypto_id = 1\n    AND hp.date BETWEEN '2023-01-01' AND '2023-12-31'\nGROUP BY \n    hp.crypto_id\nHAVING \n    COUNT(hp.date) > 90;",
-    "gold_schema": [
-      "cryptocurrency_market_analysis_447567.historical_prices"
     ]
   },
   {
@@ -8478,17 +8236,6 @@
     "db_id": "the_domain_of_the_provided_table_is_related_to_time_series_weather_data_wh",
     "sql_complexity": "Moderate",
     "question_style": "Formal",
-    "question": "Find the locations and their average energy consumption during winter with public events, but only include locations with average energy consumption exceeding 50,000 units.",
-    "external_knowledge": "",
-    "sql": "SELECT location_id, AVG(energy_consumption) AS avg_energy_consumption\nFROM weather_data\nWHERE season = 1 AND public_events = 1\nGROUP BY location_id\nHAVING AVG(energy_consumption) > 50000;",
-    "gold_schema": [
-      "the_domain_of_the_provided_table_is_related_to_time_series_weather_data_wh.weather_data"
-    ]
-  },
-  {
-    "db_id": "the_domain_of_the_provided_table_is_related_to_time_series_weather_data_wh",
-    "sql_complexity": "Moderate",
-    "question_style": "Formal",
     "question": "What are the descriptions of weather conditions, their respective seasons, the count of each weather condition, and the average temperature for each, considering only working days that are not holidays, and only including seasons with more than one record of each weather condition, listed in ascending order by season?",
     "external_knowledge": "",
     "sql": "SELECT wc.description, wd.season, COUNT(wd.weather) AS weather_count, AVG(wd.temp) AS avg_temp\nFROM weather_data wd\nJOIN weather_conditions wc ON wd.weather = wc.weather_code\nWHERE wd.workingday = 1 AND wd.holiday = 0\nGROUP BY wc.weather_code, wd.season\nHAVING COUNT(wd.weather) > 1\nORDER BY wd.season ASC;",
@@ -9089,17 +8836,6 @@
     "db_id": "stock_market_data_and_financial_analysis_252394",
     "sql_complexity": "Moderate",
     "question_style": "Formal",
-    "question": "Find the stock symbols and their corresponding average adjusted closing prices for the trading days '2016-12-13' and '2016-12-14', considering only stocks with an adjusted volume of more than 1,000,000 and an average adjusted closing price greater than 100.",
-    "external_knowledge": "",
-    "sql": "SELECT ap.symbol, AVG(ap.adj_close_price) AS avg_adj_close_price\nFROM adjusted_prices ap\nWHERE ap.date IN ('2016-12-13', '2016-12-14')\n  AND ap.adj_volume > 1000000\nGROUP BY ap.symbol\nHAVING AVG(ap.adj_close_price) > 100;",
-    "gold_schema": [
-      "stock_market_data_and_financial_analysis_252394.adjusted_prices"
-    ]
-  },
-  {
-    "db_id": "stock_market_data_and_financial_analysis_252394",
-    "sql_complexity": "Moderate",
-    "question_style": "Formal",
     "question": "What are the average closing prices of stocks that have declared at least one dividend, grouped by stock symbol?",
     "external_knowledge": "",
     "sql": "SELECT dp.symbol, AVG(dp.close_price) AS average_closing_price\nFROM daily_prices dp\nINNER JOIN dividends dv ON dp.symbol = dv.symbol\nGROUP BY dp.symbol\nHAVING COUNT(dv.id) > 0;",
@@ -9119,17 +8855,6 @@
       "stock_market_data_and_financial_analysis_252394.daily_prices",
       "stock_market_data_and_financial_analysis_252394.stocks",
       "stock_market_data_and_financial_analysis_252394.analyst_ratings"
-    ]
-  },
-  {
-    "db_id": "stock_market_data_and_financial_analysis_252394",
-    "sql_complexity": "Moderate",
-    "question_style": "Formal",
-    "question": "Find the average adjusted closing price for the stock with symbol '0' during December 2016.",
-    "external_knowledge": "",
-    "sql": "SELECT ap.symbol, AVG(ap.adj_close_price) AS avg_adj_close_price\nFROM adjusted_prices ap\nWHERE ap.symbol = '0'\n  AND ap.date BETWEEN '2016-12-01' AND '2016-12-31'\nGROUP BY ap.symbol;",
-    "gold_schema": [
-      "stock_market_data_and_financial_analysis_252394.adjusted_prices"
     ]
   },
   {
@@ -9426,17 +9151,6 @@
       "network_traffic_and_health_monitoring.endpoint_groups",
       "network_traffic_and_health_monitoring.health_metrics",
       "network_traffic_and_health_monitoring.traffic_distribution"
-    ]
-  },
-  {
-    "db_id": "network_traffic_and_health_monitoring",
-    "sql_complexity": "Moderate",
-    "question_style": "Formal",
-    "question": "What was the average network latency from October 1st, 2023, to October 2nd, 2023?",
-    "external_knowledge": "",
-    "sql": "SELECT AVG(np.average_latency) AS average_latency\nFROM network_performance np\nWHERE np.measurement_time BETWEEN '2023-10-01 00:00:00' AND '2023-10-02 23:59:59';",
-    "gold_schema": [
-      "network_traffic_and_health_monitoring.network_performance"
     ]
   },
   {
@@ -9809,17 +9523,6 @@
       "covid_19_pandemic_data_management_and_analysis_295303.healthcare_workers",
       "covid_19_pandemic_data_management_and_analysis_295303.provinces",
       "covid_19_pandemic_data_management_and_analysis_295303.hospitals"
-    ]
-  },
-  {
-    "db_id": "nba_team_performance_analytics",
-    "sql_complexity": "Moderate",
-    "question_style": "Formal",
-    "question": "Find all the total points scored by teams in a season where the total points are greater than 10,000.",
-    "external_knowledge": "",
-    "sql": "SELECT total_points\nFROM team_seasons\nWHERE total_points > 10000;",
-    "gold_schema": [
-      "nba_team_performance_analytics.team_seasons"
     ]
   },
   {
@@ -10632,17 +10335,6 @@
     "db_id": "bluetooth_low_energy__ble__sensor_data_collection_and_analysis",
     "sql_complexity": "Moderate",
     "question_style": "Formal",
-    "question": "Find the sensor IDs, average distances from the beacon, and counts of beacon data points for all sensors that have more than 5 beacon data points recorded in January 2022.",
-    "external_knowledge": "",
-    "sql": "SELECT \n    bd.sensor_id,\n    AVG(bd.distance) AS average_distance,\n    COUNT(bd.beacon_id) AS beacon_data_count\nFROM \n    beacon_data bd\nWHERE \n    bd.timestamp BETWEEN '2022-01-01 00:00:00' AND '2022-01-31 23:59:59'\nGROUP BY \n    bd.sensor_id\nHAVING \n    COUNT(bd.beacon_id) > 5;",
-    "gold_schema": [
-      "bluetooth_low_energy__ble__sensor_data_collection_and_analysis.beacon_data"
-    ]
-  },
-  {
-    "db_id": "bluetooth_low_energy__ble__sensor_data_collection_and_analysis",
-    "sql_complexity": "Moderate",
-    "question_style": "Formal",
     "question": "Find the sensor IDs of sensors that have generated alerts and return their most recent access dates, sorted in descending order by access date.",
     "external_knowledge": "",
     "sql": "SELECT \n    s.sensor_id, \n    MAX(a.access_date) AS most_recent_access_date\nFROM \n    sensors s\nJOIN \n    alerts al ON s.sensor_id = al.sensor_id\nJOIN \n    access_logs a ON s.sensor_id = a.sensor_id\nGROUP BY \n    s.sensor_id\nORDER BY \n    most_recent_access_date DESC;",
@@ -11085,17 +10777,6 @@
     "gold_schema": [
       "film_production_and_analytics.movies",
       "film_production_and_analytics.production_countries"
-    ]
-  },
-  {
-    "db_id": "film_production_and_analytics",
-    "sql_complexity": "Moderate",
-    "question_style": "Formal",
-    "question": "What are the titles of the top 10 movies, released between 2000 and 2010, that have an average profit percentage greater than 50%, along with their average profit percentages, listed in descending order of their average profit percentages?",
-    "external_knowledge": "",
-    "sql": "SELECT m.title, AVG(m.profit_percentage) AS average_profit_percentage\nFROM movies m\nWHERE m.release_year BETWEEN 2000 AND 2010\nGROUP BY m.movie_id\nHAVING AVG(m.profit_percentage) > 50\nORDER BY average_profit_percentage DESC\nLIMIT 10;",
-    "gold_schema": [
-      "film_production_and_analytics.movies"
     ]
   },
   {
@@ -11820,17 +11501,6 @@
     "db_id": "clothing_sizing_and_distribution_management",
     "sql_complexity": "Moderate",
     "question_style": "Formal",
-    "question": "What is the total quantity of the clothing item with ID 0 that has been ordered?",
-    "external_knowledge": "",
-    "sql": "SELECT SUM(quantity) AS total_quantity\nFROM order_items\nWHERE item_id = 0;",
-    "gold_schema": [
-      "clothing_sizing_and_distribution_management.order_items"
-    ]
-  },
-  {
-    "db_id": "clothing_sizing_and_distribution_management",
-    "sql_complexity": "Moderate",
-    "question_style": "Formal",
     "question": "Find the item IDs of clothing items that have been shipped within the last month and return their corresponding total stock quantities, but only include items with a total quantity greater than 0.",
     "external_knowledge": "",
     "sql": "SELECT \n    oi.item_id,\n    COALESCE(SUM(i.quantity), 0) AS total_stock\nFROM \n    orders o\nJOIN \n    order_items oi ON o.order_id = oi.order_id\nLEFT JOIN \n    inventory i ON i.item_id = oi.item_id\nWHERE \n    o.order_status = 'shipped' AND \n    o.order_date >= DATE('now', '-1 month')\nGROUP BY \n    oi.item_id\nHAVING \n    total_stock > 0;",
@@ -12323,28 +11993,6 @@
     "db_id": "financial_market_data_analysis",
     "sql_complexity": "Moderate",
     "question_style": "Formal",
-    "question": "What is the average log return for the stock symbol '0' between April 1, 2017, and April 5, 2017?",
-    "external_knowledge": "",
-    "sql": "SELECT AVG(log_return) AS average_log_return\nFROM log_returns\nWHERE stock_symbol = '0' AND date BETWEEN '2017-04-01' AND '2017-04-05';",
-    "gold_schema": [
-      "financial_market_data_analysis.log_returns"
-    ]
-  },
-  {
-    "db_id": "financial_market_data_analysis",
-    "sql_complexity": "Moderate",
-    "question_style": "Formal",
-    "question": "Find the IDs of users who have performed at least one trend analysis on the stock symbol '0' and also return the total number of distinct stock symbols analyzed by each of these users.",
-    "external_knowledge": "",
-    "sql": "SELECT a.user_id, COUNT(DISTINCT a.stock_symbol) AS total_stocks_analyzed\nFROM analyses a\nWHERE a.user_id IN (\n    SELECT user_id\n    FROM analyses\n    WHERE stock_symbol = '0' AND analysis_type = 'trend analysis'\n)\nGROUP BY a.user_id;",
-    "gold_schema": [
-      "financial_market_data_analysis.analyses"
-    ]
-  },
-  {
-    "db_id": "financial_market_data_analysis",
-    "sql_complexity": "Moderate",
-    "question_style": "Formal",
     "question": "What is the average closing price of JUSTDIAL.NS stock traded on the NSE exchange, where the analysis status is completed?",
     "external_knowledge": "",
     "sql": "SELECT AVG(sp.close_price) AS avg_close_price\nFROM stock_prices sp\nJOIN stock_symbols ss ON sp.stock_symbol = ss.stock_symbol\nJOIN analyses a ON sp.stock_symbol = a.stock_symbol\nWHERE ss.stock_symbol = 'JUSTDIAL.NS'\nAND ss.exchange = 'NSE'\nAND a.status = 'completed';",
@@ -12365,17 +12013,6 @@
       "financial_market_data_analysis.log_returns",
       "financial_market_data_analysis.analyses",
       "financial_market_data_analysis.users"
-    ]
-  },
-  {
-    "db_id": "financial_market_data_analysis",
-    "sql_complexity": "Moderate",
-    "question_style": "Formal",
-    "question": "What is the average log return for the stock symbol '0' in the year 2017, provided there are multiple log return records for this symbol?",
-    "external_knowledge": "",
-    "sql": "SELECT AVG(l.log_return) AS average_log_return\nFROM log_returns l\nWHERE l.stock_symbol = '0' AND l.date BETWEEN '2017-01-01' AND '2017-12-31'\nGROUP BY l.stock_symbol\nHAVING COUNT(l.log_return_id) > 1;",
-    "gold_schema": [
-      "financial_market_data_analysis.log_returns"
     ]
   },
   {

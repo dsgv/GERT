@@ -8,8 +8,8 @@ from pathlib import Path
 
 def load_prepared_dataset(path: Path) -> list[dict]:
     rows = json.loads(path.read_text(encoding="utf-8"))
-    if not isinstance(rows, list) or len(rows) != 100:
-        raise ValueError(f"Expected 100 prepared queries: {path}")
+    if not isinstance(rows, list) or len(rows) == 0:
+        raise ValueError(f"Expected non-empty prepared queries: {path}")
     ids: set[int] = set()
     normalized = []
     for row in rows:

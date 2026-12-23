@@ -1,7 +1,4 @@
-"""Generate the four GERT component variants for one benchmark dataset.
-
-Outputs live in predictions_new so archived paper predictions stay untouched.
-"""
+"""Generate the four GERT component ablation variants for one benchmark dataset."""
 
 import argparse
 import sys
@@ -24,10 +21,10 @@ from run_main_experiments import (  # noqa: E402
 )
 
 VARIANTS = {
-    "full": (0.7, 0.3),
-    "without_graph": (0.0, 0.3),
-    "without_semantic": (1.0, 0.3),
-    "without_seed_decay": (0.7, 0.0),
+    "full": (0.85, 0.20, 0.8),
+    "without_db_prior": (0.85, 0.20, 0.0),
+    "without_graph": (0.0, 0.20, 0.8),
+    "without_seed_decay": (0.85, 0.0, 0.8),
 }
 
 
@@ -45,7 +42,7 @@ def run_dataset(dataset: str, force: bool) -> None:
     build_knowledge_graph(str(config["schema"]), clear_before_build=True)
     verify_graph(config["schema"])
     retriever = BaseSchemaLinkingRetrieverPPR(embedder=CachedRetryEmbedder())
-    for name, (fusion_weight, seed_rank_decay) in VARIANTS.items():
+    for name, (fusion_weight, seed_rank_decay, _db_prior_weight) in VARIANTS.items():
         target = output_dir / f"{name}.json"
         retriever.process_dataset(
             str(config["test"]),

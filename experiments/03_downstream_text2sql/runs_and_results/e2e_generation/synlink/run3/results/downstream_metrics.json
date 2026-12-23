@@ -1,0 +1,79 @@
+{
+  "experiment": {
+    "name": "synlink_728_dsv32_3rounds",
+    "expected_queries": 728,
+    "conditions": [
+      "cred_sql",
+      "crush4sql",
+      "murre",
+      "ppr_sql",
+      "linkalign",
+      "core_t",
+      "hipporag2",
+      "gert"
+    ]
+  },
+  "generation": {
+    "model": "deepseek-ai/DeepSeek-V3.2",
+    "api_base": "https://api.siliconflow.cn/v1",
+    "enable_thinking": false,
+    "temperature": 0.0,
+    "timeout_seconds": 180,
+    "api_retries": 8,
+    "retry_backoff_seconds": 5
+  },
+  "metrics": {
+    "cred_sql": {
+      "n": 728,
+      "execution_accuracy": 0.6043956043956044,
+      "context_reduction": 0.0,
+      "avg_total_tokens": 3169.6662087912086
+    },
+    "crush4sql": {
+      "n": 728,
+      "execution_accuracy": 0.5041208791208791,
+      "context_reduction": 0.0,
+      "avg_total_tokens": 3314.379120879121
+    },
+    "murre": {
+      "n": 728,
+      "execution_accuracy": 0.646978021978022,
+      "context_reduction": 0.0,
+      "avg_total_tokens": 3308.278846153846
+    },
+    "ppr_sql": {
+      "n": 728,
+      "execution_accuracy": 0.7005494505494505,
+      "context_reduction": 0.0,
+      "avg_total_tokens": 3608.631868131868
+    },
+    "linkalign": {
+      "n": 728,
+      "execution_accuracy": 0.6181318681318682,
+      "context_reduction": 0.0,
+      "avg_total_tokens": 3229.785714285714
+    },
+    "core_t": {
+      "n": 728,
+      "execution_accuracy": 0.6785714285714286,
+      "context_reduction": 0.0,
+      "avg_total_tokens": 3188.289835164835
+    },
+    "gert": {
+      "n": 728,
+      "execution_accuracy": 0.6813186813186813,
+      "context_reduction": 0.0,
+      "avg_total_tokens": 3297.690934065934
+    },
+    "hipporag2": {
+      "n": 728,
+      "execution_accuracy": 0.6510989010989011,
+      "context_reduction": 0.0,
+      "avg_total_tokens": 3366.271978021978
+    }
+  },
+  "notes": [
+    "Predicted SQL is executed on the sample's recorded db_id; database selection is not evaluated.",
+    "Latency excludes the already-completed schema-routing stage."
+  ]
+}

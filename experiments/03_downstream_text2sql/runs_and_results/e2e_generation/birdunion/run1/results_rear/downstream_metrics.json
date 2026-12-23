@@ -1,0 +1,36 @@
+{
+  "experiment": {
+    "name": "birdunion_multitable_100_text2sql",
+    "conditions": [
+      "full",
+      "dense",
+      "murre",
+      "crush4sql",
+      "cred_sql",
+      "core_t",
+      "linkalign",
+      "ppr_sql",
+      "gert"
+    ]
+  },
+  "generation": {
+    "model": "deepseek-ai/DeepSeek-V3.2",
+    "api_base": "https://api.siliconflow.cn/v1",
+    "enable_thinking": false,
+    "timeout_seconds": 300,
+    "api_retries": 3,
+    "retry_backoff_seconds": 2
+  },
+  "metrics": {
+    "rear": {
+      "n": 227,
+      "execution_accuracy": 0.28193832599118945,
+      "context_reduction": 0.9628130093082399,
+      "avg_total_tokens": 4991.356828193832
+    }
+  },
+  "notes": [
+    "Predicted SQL is executed on the sample's recorded db_id; database selection is not evaluated.",
+    "Latency excludes the already-completed schema-routing stage."
+  ]
+}

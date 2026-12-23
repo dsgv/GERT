@@ -1,0 +1,86 @@
+{
+  "experiment": {
+    "name": "birdunion_227_desc_dsv32_3rounds",
+    "expected_queries": 227,
+    "conditions": [
+      "full",
+      "cred_sql",
+      "crush4sql",
+      "murre",
+      "ppr_sql",
+      "linkalign",
+      "core_t",
+      "hipporag2",
+      "gert"
+    ]
+  },
+  "generation": {
+    "model": "deepseek-ai/DeepSeek-V3.2",
+    "api_base": "https://api.siliconflow.cn/v1",
+    "enable_thinking": false,
+    "temperature": 0.0,
+    "timeout_seconds": 180,
+    "api_retries": 8,
+    "retry_backoff_seconds": 5
+  },
+  "metrics": {
+    "full": {
+      "n": 227,
+      "execution_accuracy": 0.22466960352422907,
+      "context_reduction": 0.0,
+      "avg_total_tokens": 127589.38325991189
+    },
+    "cred_sql": {
+      "n": 227,
+      "execution_accuracy": 0.28193832599118945,
+      "context_reduction": 0.9695025139829616,
+      "avg_total_tokens": 4125.180616740088
+    },
+    "crush4sql": {
+      "n": 227,
+      "execution_accuracy": 0.2775330396475771,
+      "context_reduction": 0.9719312779254553,
+      "avg_total_tokens": 3804.748898678414
+    },
+    "murre": {
+      "n": 227,
+      "execution_accuracy": 0.29515418502202645,
+      "context_reduction": 0.9760301296751597,
+      "avg_total_tokens": 3291.748898678414
+    },
+    "ppr_sql": {
+      "n": 227,
+      "execution_accuracy": 0.28634361233480177,
+      "context_reduction": 0.9482238268207982,
+      "avg_total_tokens": 6833.47577092511
+    },
+    "linkalign": {
+      "n": 227,
+      "execution_accuracy": 0.29515418502202645,
+      "context_reduction": 0.9678714750386495,
+      "avg_total_tokens": 4351.145374449339
+    },
+    "core_t": {
+      "n": 227,
+      "execution_accuracy": 0.3303964757709251,
+      "context_reduction": 0.9675554840720582,
+      "avg_total_tokens": 4353.251101321586
+    },
+    "gert": {
+      "n": 227,
+      "execution_accuracy": 0.3436123348017621,
+      "context_reduction": 0.9686719592095123,
+      "avg_total_tokens": 4237.898678414097
+    },
+    "hipporag2": {
+      "n": 227,
+      "execution_accuracy": 0.2775330396475771,
+      "context_reduction": 0.9611136655113295,
+      "avg_total_tokens": 5199.1894273127755
+    }
+  },
+  "notes": [
+    "Predicted SQL is executed on the sample's recorded db_id; database selection is not evaluated.",
+    "Latency excludes the already-completed schema-routing stage."
+  ]
+}

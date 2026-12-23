@@ -1,6 +1,6 @@
 experiment:
   name: birdunion_multitable_100_text2sql
-  conditions: [full, dense, murre, crush4sql, cred_sql, core_t, linkalign, gert]
+  conditions: [full, dense, murre, crush4sql, cred_sql, core_t, linkalign, ppr_sql, gert]
 
 paths:
   prompt: prompts/zero_shot_sql.txt
@@ -14,16 +14,21 @@ paths:
   cred_sql_input: data/prepared_prompts/cred_sql.json
   core_t_input: data/prepared_prompts/core_t.json
   linkalign_input: data/prepared_prompts/linkalign.json
+  ppr_sql_input: data/prepared_prompts/ppr_sql.json
   prepared_dir: data/prepared_prompts
-  output_dir: runs_and_results/e2e_generation/outputs
-  result_dir: runs_and_results/e2e_generation/results
+  output_dir: runs_and_results/e2e_generation/bird100_qwen37flash_no_thinking/outputs
+  result_dir: runs_and_results/e2e_generation/bird100_qwen37flash_no_thinking/results
 
 generation:
-  # Values may be overridden by TEXT2SQL_MODEL, TEXT2SQL_API_BASE,
-  # and TEXT2SQL_API_KEY in the environment or .env.
-  model: deepseek-v3.2
-  api_base: https://dashscope.aliyuncs.com/compatible-mode/v1
-  timeout_seconds: 120
+  # Previous SiliconFlow settings:
+  # model: deepseek-ai/DeepSeek-V3.2
+  # api_base: https://api.siliconflow.cn/v1
+  # enable_thinking: false
+  temperature: 0.0
+  model: qwen3.7-flash
+  api_base: https://cn-beijing.maas.qianwenaiapi.com/compatible-mode/v1
+  enable_thinking: false
+  timeout_seconds: 300
   api_retries: 3
   retry_backoff_seconds: 2
 

@@ -76,13 +76,13 @@ def main():
     }
 
     variants = [
-        ("GERT (Full)", "GERT_Full.json"),
-        ("w/o Graph Propagation", "w_o_PPR.json"),
-        ("w/o Semantic Score", "w_o_Vector.json"),
-        ("w/o Seed Decay", "w_o_SeedDecay.json"),
+        ("GERT (Full)", "full.json"),
+        ("w/o DB-Context Prior", "without_db_prior.json"),
+        ("w/o Graph Propagation", "without_graph.json"),
+        ("w/o Seed Decay", "without_seed_decay.json"),
     ]
 
-    res_dir = SCRIPT_DIR / "archive_results"
+    res_dir = SCRIPT_DIR / "predictions_new"
     rows = []
 
     for ds_name, gold_path in gold_files.items():
@@ -90,10 +90,10 @@ def main():
             print(f"Warning: Gold file not found: {gold_path}")
             continue
         gold = load_json(gold_path)
-        sub_dir = res_dir / f"{ds_name.lower().replace('union', '')}_results"
+        sub_dir = res_dir / ds_name.lower().replace("union", "")
 
         for label, fname in variants:
-            pred_file = sub_dir / f"{ds_name}_{fname}"
+            pred_file = sub_dir / fname
             if pred_file.exists():
                 pred = load_json(pred_file)
                 cur_gold = gold[:len(pred)]

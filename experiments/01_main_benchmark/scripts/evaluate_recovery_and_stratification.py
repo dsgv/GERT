@@ -185,7 +185,7 @@ def analyze_dataset_recovery(schema_csv, gold_path, dense_path, gert_path, k=15)
 
 
 def main():
-    ablation_res = os.path.join(repo_root, "experiments/02_ablation_study/01_component_ablation/archive_results")
+    ablation_res = os.path.join(repo_root, "experiments/01_main_benchmark/results")
     data_dir = os.path.join(repo_root, "data") if os.path.exists(os.path.join(repo_root, "data")) else os.path.join(repo_root, "dataset_v2")
 
     all_ds = [

@@ -1,23 +1,23 @@
-# GERT: Graph-Enhanced Retrieval of Tables over Complex Multi-Database Candidate Spaces
+# GERT: Graph-Enhanced Multi-Table Retrieval over Complex Multi-Database Schemas
 
-Official code and experiment artifacts for **GERT (Graph-Enhanced Retrieval of Tables)**, a training-free table retrieval method for multi-database Text-to-SQL. GERT combines dense semantic retrieval with Personalized PageRank (PPR) over within-database foreign-key graphs to recover weakly signaled bridge tables without task-specific training or online LLM inference.
+Official code, benchmark data, and experiment artifacts for **GERT (Graph-Enhanced Retrieval of Tables)**, a training-free, zero-online-LLM table-level schema-linking framework for multi-table text-to-SQL over open multi-database repositories.
 
 ## Method Overview
 
-Given an open candidate space without target database identifiers, GERT retrieves the top-$K$ ($K=15$) tables in four steps:
+Given an open multi-database candidate space without target database identifiers, GERT retrieves a connected top-$K$ ($K=15$) candidate table set in four online stages over the disjoint union of table-level foreign-key graphs:
 
-1. **Dense Semantic Retrieval**: Encodes the question and serialized table texts using BGE-M3 (1024-dim dense vectors) to retrieve top-$k_s$ ($k_s=20$) semantic seeds across the global pool.
-2. **Rank-Decayed Personalization Vector**: Assigns exponential rank-decayed weights ($v_i \propto \exp(-\mu \cdot l_i)$, default $\mu=0.3$) based on seed ranks $l_i$ to prioritize high-confidence anchors while avoiding seed dilution.
-3. **PPR Structural Propagation**: Diffuses relevance over the undirected within-database foreign-key graph using Personalized PageRank ($\alpha=0.85$, convergence threshold $10^{-6}$, max 100 iterations).
-4. **Semantic-Structural Score Fusion**: Fuses normalized reciprocal-rank semantic scores with the stationary PPR distribution ($s_{\text{final}} = (1-\beta)\bar{s}_{\text{ret}} + \beta\bar{s}_{\text{ppr}}$, default $\beta=0.7$) to rank candidates.
+1. **Semantic Seed Initialization**: Encodes the question, tables, and columns with a single dense encoder (BGE-M3, 1,024 dimensions) and locates the top-$k_s$ ($k_s=20$) initial semantic seeds globally.
+2. **Database-Aware Foreign-Key Graph Propagation**: Computes a column-level max-similarity database-context prior across candidate databases, standardizes it into $z_{\text{db}}$, and combines it with exponential seed-rank decay ($\mu=0.20$, $\lambda=0.8$) inside sparse personalized PageRank ($\alpha=0.85$, tolerance $10^{-6}$, max 100 iterations) to suppress cross-database distractors while recovering weakly signaled bridge tables.
+3. **Semantic-Structural Score Fusion**: Fuses $L_1$-normalized reciprocal-rank semantic scores with the stationary PPR distribution ($s_{\text{final}} = (1-\beta)\bar{s}_{\text{ret}} + \beta\bar{s}_{\text{ppr}}$, default $\beta=0.85$).
+4. **Connectivity-Guaranteed Top-$K$ Selection**: Scans candidates in descending fused-score order and atomically inserts highest-scoring minimum-hop bridge paths whenever a candidate is foreign-key-reachable from already selected tables in the same database, strictly guaranteeing 100% intra-database foreign-key reachability.
 
 ## Environment
 
-- Python 3.10+
-- A running Neo4j server with vector index support
-- An OpenAI-compatible embedding API (the supplied `.env.template` uses `BAAI/bge-m3` with 1024 dimensions)
+- Python 3.10+ (verified on Python 3.12)
+- A running Neo4j server with vector index support (for full graph-indexed main benchmark runs)
+- An OpenAI-compatible embedding API (`.env.template` defaults to `BAAI/bge-m3`, 1,024 dimensions)
 
-Run all commands from the repository root. Create a virtual environment, activate it, and install the Python dependencies.
+Run all commands from the repository root. Create a virtual environment, activate it, and install dependencies:
 
 Windows PowerShell:
 
@@ -37,19 +37,25 @@ python -m pip install -r requirements.txt
 if [ ! -e .env ]; then cp .env.template .env; fi
 ```
 
-Copy the template only when creating a new `.env`; preserve an existing configured file. Edit `.env` and set `NEO4J_BOLT_URL`, `NEO4J_USERNAME`, `NEO4J_PASSWORD`, `Embed_API_KEY`, and `Embed_API_BASE` for your environment. Replace placeholder credentials with working credentials and start Neo4j before running the benchmark.
+Edit `.env` and configure `NEO4J_BOLT_URL`, `NEO4J_USERNAME`, `NEO4J_PASSWORD`, `Embed_API_KEY`, and `Embed_API_BASE` with your own credentials.
 
-Keep `OPENAI_EMBEDDING_MODEL` and `EMBEDDING_DIMENSIONS` consistent with the embedding endpoint. Model identifiers must match the provider's identifier, including capitalization. The template sets `EMBEDDING_MAX_BATCH_SIZE=10` to cap the number of texts in each embedding request; use a value supported by your provider. Retain the template's index and embedding-property names for the documented benchmark commands.
+> **Caution**: Use a dedicated Neo4j database for reproduction. Graph construction clears existing nodes, relationships, and vector indexes in the configured database before building the selected benchmark's schema graph.
 
-Full runs of all three datasets have been verified with Python 3.12.1 and the following installed package versions: `neo4j==6.2.0`, `neo4j-graphrag==1.19.0`, `openai==2.48.0`, `numpy==2.3.5`, `pandas==3.0.3`, and `python-dotenv==1.2.2`. These describe the tested environment; `requirements.txt` specifies minimum versions rather than a dependency lock.
+## Benchmarks (`data/`)
 
-> **Caution**: Use a dedicated Neo4j database for reproduction. Whenever graph construction runs, it deletes all nodes and relationships in the configured database and attempts to drop its indexes before building the selected dataset's graph. The benchmark runner does not automatically back up or restore existing data. Embedding generation and query retrieval call the configured API and may incur provider charges.
+All three multi-database benchmarks evaluate multi-table queries ($\ge 2$ gold tables) over full global multi-database pools:
+
+| Dataset argument | Benchmark | Databases | Tables | Multi-Table Queries |
+| --- | --- | ---: | ---: | ---: |
+| `spider` | SpiderUnion | 166 | 876 | 263 |
+| `bird` | BirdUnion | 80 | 597 | 1,170 |
+| `synlink` | SynLink | 300 | 2,965 | 967 |
+
+> **SQLite Databases (for Downstream Execution Evaluation Only)**: Schema metadata and retrieval benchmarks are included directly under `data/`. To rerun end-to-end SQL execution in `experiments/03_downstream_text2sql/`, download the official SQLite `dev_database` files from the **BIRD** benchmark release (for BirdUnion) and the **OmniSQL** release (for SynLink), and configure `BIRD_DB_ROOT` and `SYNLINK_DB_ROOT` in `experiments/03_downstream_text2sql/.env`.
 
 ## Run and Evaluate GERT
 
-### 1. Benchmark Execution
-
-The benchmark inputs are included under `data/`; no separate graph-building command is required. Run the datasets in Bird → Spider → SynLink order:
+### 1. Main Benchmark Execution
 
 ```bash
 python experiments/01_main_benchmark/run_main_experiments.py --dataset bird --gert-only
@@ -57,64 +63,27 @@ python experiments/01_main_benchmark/run_main_experiments.py --dataset spider --
 python experiments/01_main_benchmark/run_main_experiments.py --dataset synlink --gert-only
 ```
 
-`--gert-only` runs GERT alone (recommended for fast reproduction). Omitting it also runs the repository's GERT 1-hop and 2-hop baselines for reproducing Table 2 comparisons. Each GERT command writes `experiments/01_main_benchmark/main_experiment_test/<dataset>/gert.json`.
+Use `--force` to overwrite an existing prediction file and rebuild the graph. Omitting `--gert-only` also runs the fixed-hop baselines (`GERT_1hop`, `GERT_2hop`).
 
-If a complete prediction file already exists, the runner skips its computation. To force a new computation and graph rebuild, append `--force` to the corresponding command, for example:
-
-```bash
-python experiments/01_main_benchmark/run_main_experiments.py --dataset bird --gert-only --force
-```
-
-This overwrites the selected dataset's existing predictions. An incomplete prediction file triggers a new run from the beginning; it is not resumed from its last saved query.
-
-During graph construction, look for `[Verify] <table count> tables, all embedded, index ONLINE`. A successful run finishes with `[<dataset>] Requested prediction files complete (<query count> queries)` and exits without an error. Expected counts are:
-
-| Dataset argument | Tables in the graph | Queries | Predictions per query |
-| --- | ---: | ---: | ---: |
-| `bird` (BirdUnion) | 597 | 1534 | 20 |
-| `spider` (SpiderUnion) | 876 | 658 | 20 |
-| `synlink` (SynLink) | 2965 | 1000 | 20 |
-
-Check the console for embedding failures or `[Error]` messages.
-
-### 2. Evaluation ($K=15$)
-
-Evaluate the first 15 retrieved tables for each query:
+### 2. Retrieval Evaluation ($K=15$)
 
 ```bash
-python experiments/01_main_benchmark/scripts/calculate_overall_metrics_from_path.py experiments/01_main_benchmark/main_experiment_test/bird/gert.json --k 15 --method GERT
-python experiments/01_main_benchmark/scripts/calculate_overall_metrics_from_path.py experiments/01_main_benchmark/main_experiment_test/spider/gert.json --k 15 --method GERT
-python experiments/01_main_benchmark/scripts/calculate_overall_metrics_from_path.py experiments/01_main_benchmark/main_experiment_test/synlink/gert.json --k 15 --method GERT
+python experiments/01_main_benchmark/scripts/calculate_overall_metrics_from_path.py experiments/01_main_benchmark/results/GERT/GERT_SpiderUnion.json --k 15 --method GERT
+python experiments/01_main_benchmark/scripts/calculate_overall_metrics_from_path.py experiments/01_main_benchmark/results/GERT/GERT_BirdUnion.json --k 15 --method GERT
+python experiments/01_main_benchmark/scripts/calculate_overall_metrics_from_path.py experiments/01_main_benchmark/results/GERT/GERT_SynLink.json --k 15 --method GERT
 ```
 
-Evaluation prints Table Recall, Table CR (Complete Recall), Precision, and F1 to the console. It writes a Markdown report only when `--output <path>` is supplied.
+## Repository Structure & Experiment Modules
 
-### 3. Main Results (Table 2 in Paper, $K=15$)
-
-| Dataset | Method | Table Rec. (%) | Table CR (%) | Precision (%) | F1-Score (%) |
-| :--- | :--- | :---: | :---: | :---: | :---: |
-| **SpiderUnion** | GERT | 95.24 | 94.98 | 9.44 | 16.92 |
-| **BirdUnion** | **GERT** | **92.85** | **90.55** | **11.89** | **20.84** |
-| **SynLink** | **GERT** | **89.43** | **78.80** | **18.16** | **29.77** |
-
-*Table CR measures the proportion of queries where all gold tables are completely retrieved within the top-15 budget. On the multi-table-intensive benchmarks BirdUnion and SynLink, GERT outperforms all baselines (including LLM-based iterative and selection approaches) by 3.02% and 4.23% in Table CR, respectively.*
-
-## Other Experiments
-
-Each experiment module corresponds directly to the paper's analyses:
-
-- [**Main Benchmark**](experiments/01_main_benchmark/README.md) (Paper §4.2, Table 2 & Figure 2): Main comparative evaluation and breakdown by gold table count.
-- [**Ablation Study**](experiments/02_ablation_study/README.md) (Paper §4.3 & §4.5, Tables 3–4): Component ablations (`w/o Graph Propagation`, `w/o Semantic Score`, `w/o Seed Decay`) and encoder robustness across BGE-M3 and SGPT-1.3B.
-- [**Downstream Text-to-SQL**](experiments/03_downstream_text2sql/README.md) (Paper §4.4, Table 5): Evaluates end-to-end SQL execution accuracy (EX) and token reduction across Zero-shot, MAC-SQL, and DIN-SQL pipelines on multi-table queries from BirdUnion.
-  - To summarize archived downstream metrics without rerun:
-    ```bash
-    python experiments/03_downstream_text2sql/scripts/calculate_downstream_metrics.py
-    ```
-  - Rerunning downstream SQL execution additionally requires the Bird SQLite databases and model API credentials; see the [downstream instructions](experiments/03_downstream_text2sql/README.md).
-- [**Mechanistic Analysis**](experiments/04_mechanistic_analysis/README.md) (Paper §4.6, Tables 6–9): Gold table recovery, foreign-key distance decay, and candidate schema connectivity.
+- [**Main Benchmark (`experiments/01_main_benchmark/`)**](experiments/01_main_benchmark/README.md): Main comparative evaluation, gold-table-count stratification, latency benchmarks, and standardized retrieval outputs under `results/`.
+- [**Ablation Study (`experiments/02_ablation_study/`)**](experiments/02_ablation_study/README.md): Component ablations (`w/o DB-Context Prior`, `w/o Graph Propagation`, `w/o Seed Decay`) and hyperparameter sensitivity ($k_s, \alpha, \mu, \beta, \lambda$).
+- [**Downstream Text-to-SQL (`experiments/03_downstream_text2sql/`)**](experiments/03_downstream_text2sql/README.md): End-to-end SQL generation and execution evaluation across Zero-Shot, MAC-SQL, and DIN-SQL pipelines.
+- [**Mechanistic Analysis (`experiments/04_mechanistic_analysis/`)**](experiments/04_mechanistic_analysis/README.md): Missed gold-table recovery, foreign-key distance stratification, and output schema connectivity (`OutConn`) vs. Shortest-Path and Steiner-Tree.
+- [**GERT Components (`experiments/05_gert_components/`)**](experiments/05_gert_components/README.md): Standalone modules for column-level database disambiguation, connectivity-guaranteed top-$K$ selection, and full-suite evaluation.
+- [**Cascade Baseline (`experiments/06_cascade_baseline/`)**](experiments/06_cascade_baseline/README.md): Controlled hard single-database routing cascades (`Top1-Seed DB + PPR`, `ColMax-DB + PPR`, `LinkAlign-DB + PPR`) vs. GERT's global soft pool.
 
 ## License
 
 Original GERT code is licensed under the [Apache License, Version 2.0](LICENSE).
 
-Third-party code retains its original licenses and copyright notices. Benchmark datasets and externally downloaded model weights remain subject to their respective providers' terms; the project license does not override those terms.
+Third-party code retains its original licenses and copyright notices. Benchmark datasets and externally accessed model weights remain subject to their respective providers' terms.
